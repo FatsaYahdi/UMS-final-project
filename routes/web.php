@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\RoomController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -12,25 +15,21 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
 
-    Route::get('invoices', function () {
-        return Inertia::render('invoices/index');
-    })->name('invoices');
+    Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
 
-    Route::get('payments', function () {
-        return Inertia::render('payments/index');
-    })->name('payments');
+    Route::middleware(['role:owner'])->group(function () {
+        Route::get('tenancies', function () {
+            return Inertia::render('tenancies/index');
+        })->name('tenancies');
 
-    Route::get('tenancies', function () {
-        return Inertia::render('tenancies/index');
-    })->name('tenancies');
+        Route::resource('rooms', RoomController::class)->except(['show', 'create', 'edit']);
 
-    Route::get('rooms', function () {
-        return Inertia::render('rooms/index');
-    })->name('rooms');
+        Route::resource('invoices', InvoiceController::class)->except(['show', 'create', 'edit']);
 
-    Route::get('incomes', function () {
-        return Inertia::render('incomes/index');
-    })->name('incomes');
+        Route::get('incomes', function () {
+            return Inertia::render('incomes/index');
+        })->name('incomes');
+    });
 });
 
 require __DIR__.'/settings.php';

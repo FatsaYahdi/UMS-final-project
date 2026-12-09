@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
 
 class UpdateRoomRequest extends FormRequest
 {
@@ -12,7 +14,7 @@ class UpdateRoomRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->role === 'owner';
     }
 
     /**
@@ -23,7 +25,10 @@ class UpdateRoomRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'number' => ['required', 'string', 'max:50', Rule::unique('rooms', 'number')->ignore($this->route('room'))],
+            'price' => ['required', 'integer', 'min:0'],
+            'status' => ['required', Rule::in(['available', 'occupied', 'maintenance'])],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

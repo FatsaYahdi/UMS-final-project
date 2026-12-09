@@ -21,10 +21,16 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface FlashData {
+    success?: string | null;
+    error?: string | null;
+}
+
 export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    flash?: FlashData;
     [key: string]: unknown;
 }
 
@@ -34,9 +40,9 @@ export interface User {
     email: string;
     avatar?: string;
     email_verified_at: string | null;
-    phone: string;
+    phone?: string | null;
     role: 'owner' | 'tenant';
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 }

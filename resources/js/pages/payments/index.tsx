@@ -1,8 +1,6 @@
 import AppLayout from "@/layouts/app-layout";
 import { BreadcrumbItem } from "@/types";
 
-
-
 const breadcrumbs:BreadcrumbItem[] = [
     {
         title: 'Payments',

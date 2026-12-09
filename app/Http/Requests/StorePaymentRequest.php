@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePaymentRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class StorePaymentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user() !== null;
     }
 
     /**
@@ -23,7 +24,12 @@ class StorePaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'invoice_id' => ['required', 'exists:invoices,id'],
+            'amount' => ['required', 'integer', 'min:1'],
+            'paid_at' => ['required', 'date'],
+            'method' => ['required', Rule::in(['transfer', 'cash', 'qris'])],
+            'proof_url' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', Rule::in(['pending', 'verified', 'rejected'])],
         ];
     }
 }

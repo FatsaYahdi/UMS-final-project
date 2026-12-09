@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRoomRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class StoreRoomRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->role === 'owner';
     }
 
     /**
@@ -23,7 +24,10 @@ class StoreRoomRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'number' => ['required', 'string', 'max:50', 'unique:rooms,number'],
+            'price' => ['required', 'integer', 'min:0'],
+            'status' => ['required', Rule::in(['available', 'occupied', 'maintenance'])],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

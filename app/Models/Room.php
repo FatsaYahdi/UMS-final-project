@@ -18,14 +18,14 @@ class Room extends Model
         'status',
         'notes',
     ];
-    
+
     public function tenancies(): HasMany
     {
         return $this->hasMany(Tenancy::class);
     }
 
-    public function activeTenancy(): HasOne
+    public function activeTenancy()
     {
-        return $this->hasOne(Tenancy::class)->where('is_active', true);
+        return $this->hasOne(Tenancy::class)->whereRaw('is_active is true');
     }
 }

@@ -58,6 +58,6 @@ class User extends Authenticatable
 
     public function activeTenancy(): HasOne
     {
-        return $this->hasOne(Tenancy::class)->where('is_active', true);
+        return $this->hasOne(Tenancy::class)->whereRaw('is_active is true');
     }
 }
