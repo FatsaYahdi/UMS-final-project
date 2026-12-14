@@ -1,10 +1,26 @@
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import {
+    CreditCard,
+    DoorOpen,
+    FileBarChart2,
+    FileText,
+    LayoutGrid,
+    Sparkles,
+    Users,
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -14,15 +30,17 @@ export function AppSidebar() {
     const mainNavItems: NavItem[] = isOwner
         ? [
               { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-              { title: 'Rooms', url: '/rooms', icon: LayoutGrid },
-              { title: 'Tenancies', url: '/tenancies', icon: LayoutGrid },
-              { title: 'Invoices', url: '/invoices', icon: LayoutGrid },
-              { title: 'Payments', url: '/payments', icon: LayoutGrid },
-              { title: 'Income Report', url: '/incomes', icon: LayoutGrid },
+              { title: 'Rooms', url: '/rooms', icon: DoorOpen },
+              { title: 'Tenancies', url: '/tenancies', icon: Users },
+              { title: 'Facilities', url: '/facilities', icon: Sparkles },
+              { title: 'Invoices', url: '/invoices', icon: FileText },
+              { title: 'Payments', url: '/payments', icon: CreditCard },
+              { title: 'Income Report', url: '/incomes', icon: FileBarChart2 },
           ]
         : [
-              { title: 'My Room', url: '/dashboard', icon: LayoutGrid },
-              { title: 'My Invoices', url: '/invoices', icon: LayoutGrid },
+              { title: 'My Room', url: '/dashboard', icon: DoorOpen },
+              { title: 'My Invoices', url: '/invoices', icon: FileText },
+              { title: 'My Payments', url: '/payments', icon: CreditCard },
           ];
 
     return (
