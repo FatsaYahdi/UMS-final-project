@@ -14,6 +14,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Plus } from 'lucide-react';
 
 interface Room {
     id: number;
@@ -93,9 +94,24 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
             <Head title="Rooms" />
 
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold">Rooms</h1>
-                    <Button onClick={openCreate}>Add Room</Button>
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Ruangan
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Kelola daftar ruangan kost.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={openCreate}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition hover:bg-primary/90"
+                    >
+                        <Plus className="h-4 w-4" />
+                        Tambah Ruangan
+                    </button>
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border">

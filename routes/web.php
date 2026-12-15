@@ -4,6 +4,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\IncomeReportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\TenancyController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -28,6 +32,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Laporan Pendapatan Bulanan & Ekspor PDF
         Route::get('incomes', [IncomeReportController::class, 'index'])->name('incomes');
         Route::get('incomes/export-pdf', [IncomeReportController::class, 'exportPdf'])->name('incomes.exportPdf');
+
+        // CRUD Rooms
+        Route::resource('rooms', RoomController::class)->except(['show', 'create', 'edit']);
+
+        // CRUD Invoices
+        Route::resource('invoices', InvoiceController::class)->except(['show', 'create', 'edit']);
+
+        // CRUD Tenancies
+        Route::get('tenancies', [TenancyController::class, 'index'])->name('tenancies');
+
+        // CRUD Payments
+        Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
     });
 });
 
