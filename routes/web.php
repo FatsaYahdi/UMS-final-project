@@ -1,10 +1,9 @@
 <?php
 
-use App\Http\Controllers\Api\InvoiceController;
-use App\Http\Controllers\Api\PaymentController;
-use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\IncomeReportController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -12,25 +11,23 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard otomatis redirect berdasarkan role (owner / tenant)
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
+    // Notifikasi (Header Lonceng) - dapat diakses oleh owner & tenant
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 
+    // Rute Khusus Owner
     Route::middleware(['role:owner'])->group(function () {
-        Route::get('tenancies', function () {
-            return Inertia::render('tenancies/index');
-        })->name('tenancies');
+        // CRUD Facilities & Biaya Tambahan
+        Route::resource('facilities', FacilityController::class)->except(['create', 'show', 'edit']);
 
-        Route::resource('rooms', RoomController::class)->except(['show', 'create', 'edit']);
-
-        Route::resource('facilities', FacilityController::class)->except(['show', 'create', 'edit']);
-
-        Route::resource('invoices', InvoiceController::class)->except(['show', 'create', 'edit']);
-
-        Route::get('incomes', function () {
-            return Inertia::render('incomes/index');
-        })->name('incomes');
+        // Laporan Pendapatan Bulanan & Ekspor PDF
+        Route::get('incomes', [IncomeReportController::class, 'index'])->name('incomes');
+        Route::get('incomes/export-pdf', [IncomeReportController::class, 'exportPdf'])->name('incomes.exportPdf');
     });
 });
 
