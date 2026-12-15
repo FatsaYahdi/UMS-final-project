@@ -1,136 +1,337 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
-
-import InputError from '@/components/input-error';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import AuthLayout from '@/layouts/auth-layout';
-
-interface RegisterForm {
-    name: string;
-    email: string;
-    phone: string;
-    password: string;
-    password_confirmation: string;
-}
+import { Head, Link, useForm } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    Building2,
+    Check,
+    Eye,
+    EyeOff,
+    Loader2,
+    Lock,
+    Mail,
+    Phone,
+    User,
+} from 'lucide-react';
+import React, { FormEventHandler, useState } from 'react';
 
 export default function Register() {
-    const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
         phone: '',
         password: '',
         password_confirmation: '',
-
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('register'), {
+        post('/register', {
             onFinish: () => reset('password', 'password_confirmation'),
         });
     };
 
     return (
-        <AuthLayout title="Create an account" description="Enter your details below to create your account">
-            <Head title="Register" />
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
-                        <Input
-                            id="name"
-                            type="text"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="name"
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            disabled={processing}
-                            placeholder="Full name"
-                        />
-                        <InputError message={errors.name} className="mt-2" />
+        <>
+            <Head title="Daftar Akun — KostKu" />
+
+            <div className="grid min-h-screen grid-cols-1 bg-white text-slate-900 antialiased lg:grid-cols-12">
+                {/* Left Side: Clean Editorial Panel */}
+                <div className="hidden flex-col justify-between border-r border-slate-200/80 bg-slate-50/80 p-12 lg:col-span-5 lg:flex">
+                    {/* Brand Header */}
+                    <Link href="/" className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+                            <Building2 className="h-4.5 w-4.5" />
+                        </div>
+                        <span className="text-base font-bold tracking-tight text-slate-900">
+                            KostKu
+                        </span>
+                    </Link>
+
+                    {/* Center Info */}
+                    <div className="max-w-sm space-y-5">
+                        <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 shadow-2xs">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                            Registrasi Akun Penghuni
+                        </div>
+
+                        <h2 className="text-2xl leading-snug font-bold tracking-tight text-slate-900">
+                            Buat akun untuk memantau tagihan dan status kamar Anda.
+                        </h2>
+
+                        <p className="text-sm leading-relaxed text-slate-600">
+                            Setelah mendaftar, Anda dapat melihat rincian kontrak sewa,
+                            menerima pengingat jatuh tempo, dan mengunggah bukti pembayaran
+                            secara daring.
+                        </p>
+
+                        <div className="space-y-2.5 border-t border-slate-200/80 pt-5 text-xs text-slate-600">
+                            <div className="flex items-center gap-2">
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <span>Riwayat tagihan dan status pembayaran transparan</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <span>Notifikasi otomatis sebelum tanggal jatuh tempo</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <span>Konfirmasi bukti transfer langsung dari dashboard</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            tabIndex={2}
-                            autoComplete="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            disabled={processing}
-                            placeholder="email@example.com"
-                        />
-                        <InputError message={errors.email} />
+                    {/* Footer */}
+                    <div className="text-xs text-slate-400">
+                        KostKu — Sistem Manajemen Kost
                     </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="phone">Phone</Label>
-                        <Input
-                            id="phone"
-                            type="text"
-                            tabIndex={1}
-                            value={data.phone}
-                            onChange={(e) => setData('phone', e.target.value)}
-                            disabled={processing}
-                            placeholder="Phone number"
-                        />
-                        <InputError message={errors.phone} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={3}
-                            autoComplete="new-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            disabled={processing}
-                            placeholder="Password"
-                        />
-                        <InputError message={errors.password} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">Confirm password</Label>
-                        <Input
-                            id="password_confirmation"
-                            type="password"
-                            required
-                            tabIndex={4}
-                            autoComplete="new-password"
-                            value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
-                            disabled={processing}
-                            placeholder="Confirm password"
-                        />
-                        <InputError message={errors.password_confirmation} />
-                    </div>
-
-                    <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Create account
-                    </Button>
                 </div>
 
-                <div className="text-muted-foreground text-center text-sm">
-                    Already have an account?{' '}
-                    <TextLink href={route('login')} tabIndex={6}>
-                        Log in
-                    </TextLink>
+                {/* Right Side: Clean Registration Form */}
+                <div className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:col-span-7">
+                    <div className="mx-auto w-full max-w-md">
+                        <Link
+                            href="/"
+                            className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-900"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            Kembali ke Beranda
+                        </Link>
+
+                        {/* Mobile Brand Header */}
+                        <div className="mb-5 flex items-center gap-2.5 lg:hidden">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+                                <Building2 className="h-4 w-4" />
+                            </div>
+                            <span className="text-base font-bold text-slate-900">
+                                KostKu
+                            </span>
+                        </div>
+
+                        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs sm:p-8">
+                            <div className="mb-5">
+                                <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                                    Buat Akun Baru
+                                </h1>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Lengkapi data diri di bawah ini untuk mendaftar.
+                                </p>
+                            </div>
+
+                            <form onSubmit={submit} className="space-y-4">
+                                {/* Name */}
+                                <div>
+                                    <label
+                                        htmlFor="name"
+                                        className="mb-1.5 block text-xs font-medium text-slate-700"
+                                    >
+                                        Nama Lengkap
+                                    </label>
+                                    <div className="relative">
+                                        <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            id="name"
+                                            type="text"
+                                            value={data.name}
+                                            onChange={(e) =>
+                                                setData('name', e.target.value)
+                                            }
+                                            placeholder="Masukkan nama lengkap"
+                                            autoComplete="name"
+                                            autoFocus
+                                            required
+                                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        />
+                                    </div>
+                                    {errors.name && (
+                                        <p className="mt-1 text-xs text-rose-600">
+                                            {errors.name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label
+                                        htmlFor="email"
+                                        className="mb-1.5 block text-xs font-medium text-slate-700"
+                                    >
+                                        Alamat Email
+                                    </label>
+                                    <div className="relative">
+                                        <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            id="email"
+                                            type="email"
+                                            value={data.email}
+                                            onChange={(e) =>
+                                                setData('email', e.target.value)
+                                            }
+                                            placeholder="nama@email.com"
+                                            autoComplete="username"
+                                            required
+                                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        />
+                                    </div>
+                                    {errors.email && (
+                                        <p className="mt-1 text-xs text-rose-600">
+                                            {errors.email}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Phone */}
+                                <div>
+                                    <label
+                                        htmlFor="phone"
+                                        className="mb-1.5 block text-xs font-medium text-slate-700"
+                                    >
+                                        Nomor Telepon / WhatsApp
+                                    </label>
+                                    <div className="relative">
+                                        <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            id="phone"
+                                            type="tel"
+                                            value={data.phone}
+                                            onChange={(e) =>
+                                                setData('phone', e.target.value)
+                                            }
+                                            placeholder="08xxxxxxxxxx"
+                                            autoComplete="tel"
+                                            required
+                                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        />
+                                    </div>
+                                    {errors.phone && (
+                                        <p className="mt-1 text-xs text-rose-600">
+                                            {errors.phone}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Password */}
+                                <div>
+                                    <label
+                                        htmlFor="password"
+                                        className="mb-1.5 block text-xs font-medium text-slate-700"
+                                    >
+                                        Kata Sandi
+                                    </label>
+                                    <div className="relative">
+                                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            id="password"
+                                            type={showPassword ? 'text' : 'password'}
+                                            value={data.password}
+                                            onChange={(e) =>
+                                                setData('password', e.target.value)
+                                            }
+                                            placeholder="Minimal 8 karakter"
+                                            autoComplete="new-password"
+                                            required
+                                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowPassword(!showPassword)
+                                            }
+                                            className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                                        >
+                                            {showPassword ? (
+                                                <EyeOff className="h-4 w-4" />
+                                            ) : (
+                                                <Eye className="h-4 w-4" />
+                                            )}
+                                        </button>
+                                    </div>
+                                    {errors.password && (
+                                        <p className="mt-1 text-xs text-rose-600">
+                                            {errors.password}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Confirm Password */}
+                                <div>
+                                    <label
+                                        htmlFor="password_confirmation"
+                                        className="mb-1.5 block text-xs font-medium text-slate-700"
+                                    >
+                                        Konfirmasi Kata Sandi
+                                    </label>
+                                    <div className="relative">
+                                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            id="password_confirmation"
+                                            type={
+                                                showConfirmPassword
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
+                                            value={data.password_confirmation}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'password_confirmation',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="Ulangi kata sandi"
+                                            autoComplete="new-password"
+                                            required
+                                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-10 text-sm text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowConfirmPassword(
+                                                    !showConfirmPassword,
+                                                )
+                                            }
+                                            className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                                        >
+                                            {showConfirmPassword ? (
+                                                <EyeOff className="h-4 w-4" />
+                                            ) : (
+                                                <Eye className="h-4 w-4" />
+                                            )}
+                                        </button>
+                                    </div>
+                                    {errors.password_confirmation && (
+                                        <p className="mt-1 text-xs text-rose-600">
+                                            {errors.password_confirmation}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Submit */}
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:opacity-60"
+                                >
+                                    {processing && (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    )}
+                                    Buat Akun
+                                </button>
+                            </form>
+
+                            <p className="mt-6 text-center text-xs text-slate-500">
+                                Sudah memiliki akun?{' '}
+                                <Link
+                                    href="/login"
+                                    className="font-semibold text-slate-900 hover:underline"
+                                >
+                                    Masuk di sini
+                                </Link>
+                            </p>
+                        </div>
+                    </div>
                 </div>
-            </form>
-        </AuthLayout>
+            </div>
+        </>
     );
 }
