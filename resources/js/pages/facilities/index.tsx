@@ -3,6 +3,15 @@ import { Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 interface Facility {
     id: number;
@@ -24,16 +33,17 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function FacilitiesIndex({ facilities }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<Facility | null>(null);
+    const [deletingItem, setDeletingItem] = useState<Facility | null>(null);
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } =
         useForm<{
             name: string;
-            price: number;
+            price: string;
             description: string;
             is_active: boolean;
         }>({
             name: '',
-            price: 0,
+            price: '',
             description: '',
             is_active: true,
         });
@@ -57,7 +67,7 @@ export default function FacilitiesIndex({ facilities }: Props) {
         clearErrors();
         setData({
             name: facility.name,
-            price: facility.price,
+            price: String(facility.price),
             description: facility.description ?? '',
             is_active: Boolean(facility.is_active),
         });
@@ -68,6 +78,11 @@ export default function FacilitiesIndex({ facilities }: Props) {
         setIsModalOpen(false);
         setEditingItem(null);
         reset();
+    };
+
+    const handlePriceChange = (raw: string) => {
+        const digitsOnly = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        setData('price', digitsOnly);
     };
 
     const handleSubmit = (e: FormEvent) => {
@@ -83,10 +98,12 @@ export default function FacilitiesIndex({ facilities }: Props) {
         }
     };
 
-    const handleDelete = (facility: Facility) => {
-        if (confirm(`Yakin ingin menghapus fasilitas "${facility.name}"?`)) {
-            router.delete(`/facilities/${facility.id}`);
-        }
+    const confirmDelete = () => {
+        if (!deletingItem) return;
+
+        router.delete(`/facilities/${deletingItem.id}`, {
+            onSuccess: () => setDeletingItem(null),
+        });
     };
 
     return (
@@ -149,7 +166,7 @@ export default function FacilitiesIndex({ facilities }: Props) {
                                             <td className="px-6 py-4 font-medium">
                                                 {item.name}
                                             </td>
-                                            <td className="px-6 py-4 font-semibold text-indigo-600 dark:text-indigo-400">
+                                            <td className="px-6 py-4 font-semibold text-primary">
                                                 {formatRupiah(item.price)}
                                             </td>
                                             <td className="max-w-xs truncate px-6 py-4 text-muted-foreground">
@@ -183,7 +200,7 @@ export default function FacilitiesIndex({ facilities }: Props) {
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            handleDelete(item)
+                                                            setDeletingItem(item)
                                                         }
                                                         className="rounded-lg border p-2 text-rose-600 transition hover:bg-rose-50 dark:hover:bg-rose-950/50"
                                                         title="Hapus"
@@ -220,7 +237,11 @@ export default function FacilitiesIndex({ facilities }: Props) {
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form
+                            onSubmit={handleSubmit}
+                            noValidate
+                            className="space-y-4"
+                        >
                             <div>
                                 <label className="mb-1 block text-sm font-medium">
                                     Nama Fasilitas / Biaya
@@ -233,7 +254,6 @@ export default function FacilitiesIndex({ facilities }: Props) {
                                     }
                                     placeholder="Contoh: WiFi High Speed"
                                     className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                                    required
                                 />
                                 {errors.name && (
                                     <p className="mt-1 text-xs text-rose-500">
@@ -247,16 +267,20 @@ export default function FacilitiesIndex({ facilities }: Props) {
                                     Tarif per Bulan (Rp)
                                 </label>
                                 <input
-                                    type="number"
-                                    min={0}
-                                    step={1000}
+                                    type="text"
+                                    inputMode="numeric"
                                     value={data.price}
                                     onChange={(e) =>
-                                        setData('price', Number(e.target.value))
+                                        handlePriceChange(e.target.value)
                                     }
+                                    placeholder="Contoh: 50000"
                                     className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                                    required
                                 />
+                                {data.price !== '' && (
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Terbaca: {formatRupiah(Number(data.price))}
+                                    </p>
+                                )}
                                 {errors.price && (
                                     <p className="mt-1 text-xs text-rose-500">
                                         {errors.price}
@@ -317,6 +341,41 @@ export default function FacilitiesIndex({ facilities }: Props) {
                     </div>
                 </div>
             )}
+
+            {/* Modal Konfirmasi Hapus */}
+            <Dialog
+                open={!!deletingItem}
+                onOpenChange={(open) => !open && setDeletingItem(null)}
+            >
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Hapus Fasilitas "{deletingItem?.name}"?
+                        </DialogTitle>
+                        <DialogDescription>
+                            Tindakan ini permanen dan data fasilitas akan
+                            dihapus dari daftar.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setDeletingItem(null)}
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={confirmDelete}
+                        >
+                            Hapus
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }
