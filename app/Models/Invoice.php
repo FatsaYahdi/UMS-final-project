@@ -11,7 +11,7 @@ class Invoice extends Model
 {
     /** @use HasFactory<\Database\Factories\InvoiceFactory> */
     use HasFactory;
-    
+
     protected $fillable = [
         'tenancy_id',
         'period',
@@ -23,13 +23,19 @@ class Invoice extends Model
     protected function casts(): array
     {
         return [
-            'due_date' => 'date',
+            'amount' => 'integer',
+            'due_date' => 'date:Y-m-d',
         ];
     }
 
     public function tenancy(): BelongsTo
     {
         return $this->belongsTo(Tenancy::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
     }
 
     public function payments(): HasMany
