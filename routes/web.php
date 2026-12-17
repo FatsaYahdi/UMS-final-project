@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FacilityController;
-use App\Http\Controllers\IncomeReportController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\TenancyController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\IncomeReportController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -23,6 +23,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+
+    // CRUD Payments - dapat diakses oleh owner & tenant (hak akses diatur PaymentPolicy)
+    Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
 
     // Rute Khusus Owner
     Route::middleware(['role:owner'])->group(function () {
@@ -42,8 +45,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // CRUD Tenancies
         Route::get('tenancies', [TenancyController::class, 'index'])->name('tenancies');
 
-        // CRUD Payments
-        Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
+        // Verifikasi Pembayaran (approve / reject) - khusus owner
+        Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     });
 });
 

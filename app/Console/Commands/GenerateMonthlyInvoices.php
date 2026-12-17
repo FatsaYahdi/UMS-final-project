@@ -5,38 +5,33 @@ namespace App\Console\Commands;
 use App\Models\Invoice;
 use App\Models\Tenancy;
 use Illuminate\Console\Command;
-use Illuminate\Support\Str;
 
 class GenerateMonthlyInvoices extends Command
 {
     protected $signature = 'invoices:generate';
+
     protected $description = 'Generate tagihan bulanan otomatis untuk semua tenancy yang aktif';
 
-    public function handle()
+    public function handle(): int
     {
-        $billingMonth = now()->format('Y-m');
+        $period = now()->format('Y-m');
         $dueDate = now()->addDays(10)->toDateString();
 
-        $tenancies = Tenancy::with('room')->where('status', 'active')->get();
+        $tenancies = Tenancy::with('room')->whereRaw('is_active IS TRUE')->get();
         $createdCount = 0;
 
         foreach ($tenancies as $tenancy) {
-            // Cegah duplikasi tagihan di bulan yang sama
+            // Cek agar tidak terjadi duplikasi tagihan di periode yang sama
             $exists = Invoice::where('tenancy_id', $tenancy->id)
-                ->where('billing_month', $billingMonth)
+                ->where('period', $period)
                 ->exists();
 
-            if (!$exists && $tenancy->room) {
-                $baseAmount = $tenancy->room->price ?? 0;
-
+            if (! $exists && $tenancy->room) {
                 Invoice::create([
                     'tenancy_id' => $tenancy->id,
-                    'invoice_number' => 'INV-' . strtoupper(Str::random(8)),
-                    'billing_month' => $billingMonth,
+                    'period' => $period,
+                    'amount' => (int) ($tenancy->room->price ?? 0),
                     'due_date' => $dueDate,
-                    'base_amount' => $baseAmount,
-                    'additional_amount' => 0,
-                    'total_amount' => $baseAmount,
                     'status' => 'unpaid',
                 ]);
 
@@ -44,6 +39,8 @@ class GenerateMonthlyInvoices extends Command
             }
         }
 
-        $this->info("Berhasil membuat {$createdCount} tagihan baru untuk periode {$billingMonth}.");
+        $this->info("Berhasil membuat {$createdCount} tagihan baru untuk periode {$period}.");
+
+        return self::SUCCESS;
     }
 }

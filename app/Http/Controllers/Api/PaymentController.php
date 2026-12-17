@@ -3,9 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePaymentRequest;
-use App\Http\Requests\UpdatePaymentRequest;
-use App\Http\Requests\VerifyPaymentRequest;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Notifications\PaymentVerifiedNotification;
@@ -34,7 +31,7 @@ class PaymentController extends Controller
             ->get();
 
         $invoices = Invoice::with(['tenancy.user', 'tenancy.room'])
-            ->where('status', '!=', 'paid')
+            ->whereNotIn('status', ['paid', 'pending_verification'])
             ->when(! $isOwner, function ($query) use ($user) {
                 $query->whereHas('tenancy', fn ($q) => $q->where('user_id', $user->id));
             })
@@ -47,11 +44,17 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function store(StorePaymentRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', Payment::class);
 
-        $invoice = Invoice::with('tenancy')->findOrFail($request->integer('invoice_id'));
+        $validated = $request->validate([
+            'invoice_id' => 'required|exists:invoices,id',
+            'proof' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'paid_at' => 'nullable|date',
+        ]);
+
+        $invoice = Invoice::with('tenancy')->findOrFail($validated['invoice_id']);
 
         if ($request->user()->role !== 'owner' && $invoice->tenancy?->user_id !== $request->user()->id) {
             abort(403, 'Anda tidak berhak membayar invoice ini.');
@@ -61,35 +64,90 @@ class PaymentController extends Controller
             return back()->with('error', 'Invoice ini sudah lunas.');
         }
 
-        $proofUrl = $request->input('proof_url');
-
-        if ($request->hasFile('proof')) {
-            $path = $request->file('proof')->store('payment-proofs', 'public');
-            $proofUrl = Storage::url($path);
+        if ($invoice->status === 'pending_verification') {
+            return back()->with('error', 'Invoice ini masih memiliki bukti pembayaran yang menunggu verifikasi.');
         }
 
-        Payment::create([
-            'invoice_id' => $invoice->id,
-            'amount' => $request->integer('amount'),
-            'paid_at' => $request->input('paid_at'),
-            'method' => $request->input('method'),
-            'proof_url' => $proofUrl,
-            'status' => 'pending',
-        ]);
+        $path = $request->file('proof')->store('payment-proofs', 'public');
 
-        return back()->with('success', 'Pembayaran berhasil dikirim dan menunggu verifikasi.');
+        try {
+            $errorMessage = DB::transaction(function () use ($invoice, $path, $validated) {
+                $lockedInvoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+
+                if ($lockedInvoice->status === 'paid') {
+                    return 'Invoice ini sudah lunas.';
+                }
+
+                if ($lockedInvoice->status === 'pending_verification') {
+                    return 'Invoice ini masih memiliki bukti pembayaran yang menunggu verifikasi.';
+                }
+
+                Payment::create([
+                    'invoice_id' => $lockedInvoice->id,
+                    'proof_path' => $path,
+                    'status' => 'pending',
+                    'paid_at' => $validated['paid_at'] ?? now(),
+                ]);
+
+                $lockedInvoice->update([
+                    'status' => 'pending_verification',
+                ]);
+
+                return null;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($path);
+            throw $e;
+        }
+
+        if ($errorMessage !== null) {
+            Storage::disk('public')->delete($path);
+
+            return back()->with('error', $errorMessage);
+        }
+
+        return back()->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi.');
     }
 
-    public function update(UpdatePaymentRequest $request, Payment $payment): RedirectResponse
+    public function update(Request $request, Payment $payment): RedirectResponse
     {
-        $data = $request->safe()->only(['amount', 'paid_at', 'method', 'proof_url']);
+        Gate::authorize('update', $payment);
 
-        if ($request->hasFile('proof')) {
-            $path = $request->file('proof')->store('payment-proofs', 'public');
-            $data['proof_url'] = Storage::url($path);
+        $validated = $request->validate([
+            'proof' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'paid_at' => 'nullable|date',
+        ]);
+
+        $data = [];
+
+        if (array_key_exists('paid_at', $validated) && $validated['paid_at'] !== null) {
+            $data['paid_at'] = $validated['paid_at'];
         }
 
-        $payment->update($data);
+        $newPath = null;
+        $oldPath = $payment->proof_path;
+
+        if ($request->hasFile('proof')) {
+            $newPath = $request->file('proof')->store('payment-proofs', 'public');
+            $data['proof_path'] = $newPath;
+        }
+
+        if (empty($data)) {
+            return back()->with('success', 'Tidak ada perubahan data pembayaran.');
+        }
+
+        try {
+            $payment->update($data);
+        } catch (\Throwable $e) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+            throw $e;
+        }
+
+        if ($newPath && $oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
 
         return back()->with('success', 'Data pembayaran berhasil diperbarui.');
     }
@@ -98,44 +156,91 @@ class PaymentController extends Controller
     {
         Gate::authorize('delete', $payment);
 
-        $payment->delete();
+        $proofPath = DB::transaction(function () use ($payment) {
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $path = $lockedPayment->proof_path;
+            $invoiceId = $lockedPayment->invoice_id;
+            $wasPending = $lockedPayment->status === 'pending';
 
-        return back()->with('success', 'Pembayaran berhasil dihapus.');
-    }
+            $lockedPayment->delete();
 
-    public function verify(VerifyPaymentRequest $request, Payment $payment): RedirectResponse
-    {
-        if ($payment->status !== 'pending') {
-            return back()->with('error', 'Pembayaran ini sudah diproses sebelumnya.');
-        }
+            if ($wasPending && $invoiceId) {
+                $invoice = Invoice::whereKey($invoiceId)->lockForUpdate()->first();
 
-        $updatedPayment = DB::transaction(function () use ($request, $payment) {
-            $status = $request->string('status')->toString();
+                if ($invoice && $invoice->status === 'pending_verification') {
+                    $hasOtherPending = Payment::where('invoice_id', $invoice->id)
+                        ->where('status', 'pending')
+                        ->exists();
 
-            $payment->update([
-                'status' => $status,
-            ]);
-
-            if ($status === 'verified') {
-                $invoice = $payment->invoice()->lockForUpdate()->first();
-
-                if ($invoice) {
-                    $totalVerified = (int) $invoice->payments()
-                        ->where('status', 'verified')
-                        ->sum('amount');
-
-                    if ($totalVerified >= (int) $invoice->amount) {
-                        $invoice->update([
-                            'status' => 'paid',
-                        ]);
+                    if (! $hasOtherPending) {
+                        $invoice->update(['status' => 'unpaid']);
                     }
                 }
             }
 
-            return $payment->fresh(['invoice.tenancy.user']);
+            return $path;
         });
 
-        if ($updatedPayment->status === 'verified' && $updatedPayment->invoice?->tenancy?->user) {
+        if ($proofPath) {
+            Storage::disk('public')->delete($proofPath);
+        }
+
+        return back()->with('success', 'Pembayaran berhasil dihapus.');
+    }
+
+    public function verify(Request $request, Payment $payment): RedirectResponse
+    {
+        Gate::authorize('verify', $payment);
+
+        $validated = $request->validate([
+            'status' => 'required|in:approved,rejected',
+            'rejection_reason' => 'required_if:status,rejected|nullable|string|max:500',
+        ]);
+
+        $result = DB::transaction(function () use ($validated, $payment) {
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedPayment->status !== 'pending') {
+                return ['error' => 'Pembayaran ini sudah diproses sebelumnya.'];
+            }
+
+            $invoice = Invoice::whereKey($lockedPayment->invoice_id)->lockForUpdate()->first();
+            $status = $validated['status'];
+
+            if ($status === 'approved' && $invoice && $invoice->status === 'paid') {
+                return ['error' => 'Invoice untuk pembayaran ini sudah lunas.'];
+            }
+
+            $lockedPayment->update([
+                'status' => $status,
+                'rejection_reason' => $status === 'rejected' ? ($validated['rejection_reason'] ?? null) : null,
+                'verified_at' => now(),
+            ]);
+
+            if ($invoice && $invoice->status !== 'paid') {
+                if ($status === 'approved') {
+                    $invoice->update(['status' => 'paid']);
+                } else {
+                    $hasOtherPending = Payment::where('invoice_id', $invoice->id)
+                        ->where('status', 'pending')
+                        ->exists();
+
+                    if (! $hasOtherPending) {
+                        $invoice->update(['status' => 'unpaid']);
+                    }
+                }
+            }
+
+            return ['payment' => $lockedPayment->fresh(['invoice.tenancy.user'])];
+        });
+
+        if (isset($result['error'])) {
+            return back()->with('error', $result['error']);
+        }
+
+        $updatedPayment = $result['payment'];
+
+        if ($updatedPayment->status === 'approved' && $updatedPayment->invoice?->tenancy?->user) {
             $updatedPayment->invoice->tenancy->user->notify(
                 new PaymentVerifiedNotification($updatedPayment)
             );
