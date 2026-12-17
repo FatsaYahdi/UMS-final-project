@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Invoice;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateInvoiceRequest extends FormRequest
 {
@@ -12,7 +14,13 @@ class UpdateInvoiceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        $invoice = $this->route('invoice');
+
+        if (! $invoice instanceof Invoice) {
+            return false;
+        }
+
+        return $this->user()?->can('update', $invoice) ?? false;
     }
 
     /**
@@ -23,7 +31,9 @@ class UpdateInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'amount' => ['sometimes', 'integer', 'min:1'],
+            'due_date' => ['sometimes', 'date'],
+            'status' => ['sometimes', Rule::in(['unpaid', 'partial', 'paid', 'overdue'])],
         ];
     }
 }
