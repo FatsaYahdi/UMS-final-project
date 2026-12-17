@@ -115,7 +115,7 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Kamar" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
                 {/* Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>

@@ -7,8 +7,8 @@ export default function AppLogo() {
                 <Building2 className="size-4" />
             </div>
             <div className="ml-1.5 grid flex-1 text-left text-sm">
-                <span className="truncate leading-tight font-extrabold tracking-tight text-stone-900">
-                    Kost<span className="text-[#B91C1C]">Pilot</span>
+                <span className="truncate leading-tight font-extrabold tracking-tight text-sidebar-foreground">
+                    Kost<span className="text-primary">Pilot</span>
                 </span>
                 <span className="truncate text-[10px] text-stone-500">
                     Management System

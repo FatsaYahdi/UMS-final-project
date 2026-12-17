@@ -4,63 +4,77 @@ namespace App\Policies;
 
 use App\Models\Payment;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class PaymentPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Owner dan tenant boleh membuka halaman daftar pembayaran
+     * (filtering data milik tenant sudah ditangani di PaymentController@index).
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return in_array($user->role, ['owner', 'tenant'], true);
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Owner boleh melihat semua pembayaran; tenant hanya miliknya sendiri.
      */
     public function view(User $user, Payment $payment): bool
     {
-        return false;
+        return $user->role === 'owner'
+            || $payment->invoice?->tenancy?->user_id === $user->id;
     }
 
     /**
-     * Determine whether the user can create models.
+     * Owner dan tenant boleh mengirim bukti pembayaran
+     * (kepemilikan invoice tetap divalidasi di PaymentController@store).
      */
     public function create(User $user): bool
     {
-        return false;
+        return in_array($user->role, ['owner', 'tenant'], true);
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Owner boleh memperbarui pembayaran; tenant hanya miliknya yang masih pending.
      */
     public function update(User $user, Payment $payment): bool
     {
-        return false;
+        if ($user->role === 'owner') {
+            return true;
+        }
+
+        return $payment->invoice?->tenancy?->user_id === $user->id
+            && $payment->status === 'pending';
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Owner boleh menghapus pembayaran; tenant hanya miliknya yang masih pending.
      */
     public function delete(User $user, Payment $payment): bool
     {
-        return false;
+        if ($user->role === 'owner') {
+            return true;
+        }
+
+        return $payment->invoice?->tenancy?->user_id === $user->id
+            && $payment->status === 'pending';
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Hanya owner yang boleh memverifikasi (approve/reject) pembayaran.
      */
+    public function verify(User $user, Payment $payment): bool
+    {
+        return $user->role === 'owner';
+    }
+
     public function restore(User $user, Payment $payment): bool
     {
-        return false;
+        return $user->role === 'owner';
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
     public function forceDelete(User $user, Payment $payment): bool
     {
-        return false;
+        return $user->role === 'owner';
     }
 }
