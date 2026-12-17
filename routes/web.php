@@ -27,6 +27,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // CRUD Payments - dapat diakses oleh owner & tenant (hak akses diatur PaymentPolicy)
     Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
 
+    // Halaman Invoices - tenant hanya melihat tagihannya sendiri (filter di controller)
+    Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+
     // Rute Khusus Owner
     Route::middleware(['role:owner'])->group(function () {
         // CRUD Facilities & Biaya Tambahan
@@ -39,13 +42,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // CRUD Rooms
         Route::resource('rooms', RoomController::class)->except(['show', 'create', 'edit']);
 
-        // CRUD Invoices
-        Route::resource('invoices', InvoiceController::class)->except(['show', 'create', 'edit']);
+        // CRUD Invoices & Generate Bulanan (khusus owner)
+        Route::post('invoices/generate', [InvoiceController::class, 'generate'])->name('invoices.generate');
+        Route::resource('invoices', InvoiceController::class)->only(['store', 'update', 'destroy']);
 
         // CRUD Tenancies
         Route::get('tenancies', [TenancyController::class, 'index'])->name('tenancies');
 
-    // Verifikasi Pembayaran (approve / reject) - khusus owner
+        // Verifikasi Pembayaran (approve / reject) - khusus owner
         Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     });
 });

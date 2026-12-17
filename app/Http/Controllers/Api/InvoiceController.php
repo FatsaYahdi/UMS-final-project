@@ -3,128 +3,198 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreInvoiceRequest;
-use App\Http\Requests\UpdateInvoiceRequest;
+use App\Models\Facility;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Tenancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class InvoiceController extends Controller
 {
+    private const STATUSES = ['unpaid', 'pending_verification', 'paid', 'overdue'];
+
     public function index(Request $request): Response
     {
-        $user = $request->user();
+        $user =$request->user();
+        $isOwner =$user->role === 'owner';
+        $statusFilter =$request->string('status')->toString();
 
-        if ($user->role === 'owner') {
-            $invoices = Invoice::with(['tenancy.user', 'tenancy.room'])
-                ->latest()
-                ->paginate(10);
-        } else {
-            // Tenant hanya melihat tagihannya sendiri
-            $invoices = Invoice::with(['tenancy.room'])
-                ->whereHas('tenancy', function ($query) use ($user) {
-                    $query->where('user_id', $user->id);
-                })
-                ->latest()
-                ->paginate(10);
+        $baseQuery = Invoice::query();
+        if (! $isOwner) {$baseQuery->whereHas('tenancy', function ($query) use ($user) {
+                $query->where('user_id',$user->id);
+            });
+        }
+
+        $summary = [
+            'total_count' => (clone $baseQuery)->count(),
+            'unpaid_amount' => (int) (clone $baseQuery)->whereIn('status', ['unpaid', 'overdue'])->sum('amount'),
+            'pending_count' => (clone $baseQuery)->where('status', 'pending_verification')->count(),
+            'paid_amount' => (int) (clone $baseQuery)->where('status', 'paid')->sum('amount'),
+        ];
+
+        $invoicesQuery = (clone$baseQuery)
+            ->with(['tenancy.user', 'tenancy.room', 'items.facility', 'payments'])
+            ->latest('period')
+            ->latest('id');
+
+        if ($statusFilter !== '' && in_array($statusFilter, self::STATUSES, true)) {
+            $invoicesQuery->where('status',$statusFilter);
         }
 
         return Inertia::render('invoices/index', [
-            'invoices' => $invoices,
+            'invoices' => $invoicesQuery->paginate(10)->withQueryString(),
+            'tenancies' => $isOwner
+                ? Tenancy::with(['user', 'room'])->whereRaw('is_active IS TRUE')->get()
+                : [],
+            'facilities' => $isOwner
+                ? Facility::whereRaw('is_active IS TRUE')->orderBy('name')->get(['id', 'name', 'price', 'description'])
+                : [],
+            'summary' => $summary,
+            'isOwner' => $isOwner,
+            'filters' => [
+                'status' => in_array($statusFilter, self::STATUSES, true) ?$statusFilter : '',
+            ],
         ]);
     }
 
-    public function create()
+    public function store(Request $request): RedirectResponse
     {
-        $tenancies = Tenancy::with(['user', 'room'])->where('status', 'active')->get();
-        return Inertia::render('invoices/create', [
-            'tenancies' => $tenancies,
+        $validated =$request->validate([
+            'tenancy_id' => ['required', 'integer', 'exists:tenancies,id'],
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'due_date' => ['required', 'date'],
+            'base_amount' => ['required', 'integer', 'min:0'],
+            'facility_ids' => ['nullable', 'array'],
+            'facility_ids.*' => ['integer', 'distinct', 'exists:facilities,id'],
         ]);
+
+        $exists = Invoice::where('tenancy_id',$validated['tenancy_id'])
+            ->where('period', $validated['period'])
+            ->exists();
+
+        if ($exists) {
+            return back()
+                ->withErrors(['period' => 'Tagihan untuk penghuni dan periode tersebut sudah ada.'])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($validated) {
+            $tenancy = Tenancy::with('room')->findOrFail($validated['tenancy_id']);
+            $facilityIds =$validated['facility_ids'] ?? [];
+            $facilities = empty($facilityIds)
+                ? collect()
+                : Facility::whereIn('id', $facilityIds)->orderBy('name')->get();
+
+            $baseAmount = (int) $validated['base_amount'];$totalAmount = $baseAmount + (int)$facilities->sum('price');
+
+            $invoice = Invoice::create([
+                'tenancy_id' => $tenancy->id,
+                'period' => $validated['period'],
+                'amount' => $totalAmount,
+                'due_date' => $validated['due_date'],
+                'status' => 'unpaid',
+            ]);
+
+            $this->syncItems($invoice,$tenancy, $baseAmount,$facilities);
+        });
+
+        return redirect()
+            ->route('invoices.index')
+            ->with('success', 'Tagihan berhasil dibuat.');
     }
 
-    public function store(Request $request)
+    public function update(Request $request, Invoice$invoice): RedirectResponse
     {
-        $validated = $request->validate([
-            'tenancy_id' => 'required|exists:tenancies,id',
-            'billing_month' => 'required|string|max:20',
-            'due_date' => 'required|date',
-            'base_amount' => 'required|numeric|min:0',
-            'additional_amount' => 'nullable|numeric|min:0',
+        $validated =$request->validate([
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'due_date' => ['required', 'date'],
+            'base_amount' => ['required', 'integer', 'min:0'],
+            'facility_ids' => ['nullable', 'array'],
+            'facility_ids.*' => ['integer', 'distinct', 'exists:facilities,id'],
+            'status' => ['required', Rule::in(self::STATUSES)],
         ]);
 
-        $additional = $validated['additional_amount'] ?? 0;
+        $duplicate = Invoice::where('tenancy_id',$invoice->tenancy_id)
+            ->where('period', $validated['period'])
+            ->where('id', '!=', $invoice->id)
+            ->exists();
 
-        Invoice::create([
-            'tenancy_id' => $validated['tenancy_id'],
-            'invoice_number' => 'INV-' . strtoupper(Str::random(8)),
-            'billing_month' => $validated['billing_month'],
-            'due_date' => $validated['due_date'],
-            'base_amount' => $validated['base_amount'],
-            'additional_amount' => $additional,
-            'total_amount' => $validated['base_amount'] + $additional,
-            'status' => 'unpaid',
-        ]);
+        if ($duplicate) {
+            return back()
+                ->withErrors(['period' => 'Tagihan untuk penghuni dan periode tersebut sudah ada.'])
+                ->withInput();
+        }
 
-        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dibuat.');
-        return Inertia::render('invoices/index', [
-            'success' => 'Tagihan berhasil dibuat.',
-        ]);
+        DB::transaction(function () use ($validated, $invoice) {$invoice->load('tenancy.room');
+            $facilityIds =$validated['facility_ids'] ?? [];
+            $facilities = empty($facilityIds)
+                ? collect()
+                : Facility::whereIn('id', $facilityIds)->orderBy('name')->get();
+
+            $baseAmount = (int) $validated['base_amount'];$totalAmount = $baseAmount + (int)$facilities->sum('price');
+
+            $invoice->update([
+                'period' => $validated['period'],
+                'due_date' => $validated['due_date'],
+                'amount' => $totalAmount,
+                'status' => $validated['status'],
+            ]);
+
+            $invoice->items()->delete();$this->syncItems($invoice,$invoice->tenancy, $baseAmount,$facilities);
+        });
+
+        return redirect()
+            ->route('invoices.index')
+            ->with('success', 'Tagihan berhasil diperbarui.');
     }
 
-    public function show(Invoice $invoice)
+    public function destroy(Invoice $invoice): RedirectResponse
     {
-        $invoice->load(['tenancy.user', 'tenancy.room', 'payments']);
-        return Inertia::render('invoices/show', [
-            'invoice' => $invoice,
-        ]);
+        DB::transaction(function () use ($invoice) {$invoice->delete();
+        });
+
+        return redirect()
+            ->route('invoices.index')
+            ->with('success', 'Tagihan berhasil dihapus.');
     }
 
-    public function edit(Invoice $invoice)
+    public function generate(): RedirectResponse
     {
-        $tenancies = Tenancy::with(['user', 'room'])->get();
-        return Inertia::render('invoices/edit', [
-            'invoice' => $invoice,
-            'tenancies' => $tenancies,
-        ]);
+        Artisan::call('invoices:generate');
+        $message = trim(Artisan::output());
+
+        return redirect()
+            ->route('invoices.index')
+            ->with('success', $message !== '' ?$message : 'Proses generate tagihan selesai.');
     }
 
-    public function update(Request $request, Invoice $invoice)
+    private function syncItems(Invoice $invoice, ?Tenancy $tenancy, int $baseAmount, $facilities): void
     {
-        $validated = $request->validate([
-            'billing_month' => 'required|string|max:20',
-            'due_date' => 'required|date',
-            'base_amount' => 'required|numeric|min:0',
-            'additional_amount' => 'nullable|numeric|min:0',
-            'status' => 'required|in:unpaid,pending_verification,paid,overdue',
-        ]);
+        $room = $tenancy?->room;
+        $roomLabel = $room?->room_number ?? $room?->number ?? $room?->name ?? ('#' . ($room?->id ?? '-'));
 
-        $additional = $validated['additional_amount'] ?? 0;
+        if ($baseAmount > 0 || $facilities->isEmpty()) {
+            InvoiceItem::create([
+                'invoice_id' => $invoice->id,
+                'facility_id' => null,
+                'description' => 'Sewa Kamar ' . $roomLabel,
+                'amount' => $baseAmount,
+            ]);
+        }
 
-        $invoice->update([
-            'billing_month' => $validated['billing_month'],
-            'due_date' => $validated['due_date'],
-            'base_amount' => $validated['base_amount'],
-            'additional_amount' => $additional,
-            'total_amount' => $validated['base_amount'] + $additional,
-            'status' => $validated['status'],
-        ]);
-
-        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil diperbarui.');
-        return Inertia::render('invoices/index', [
-            'success' => 'Tagihan berhasil diperbarui.',
-        ]);
-    }
-
-    public function destroy(Invoice $invoice)
-    {
-        $invoice->delete();
-        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dihapus.');
-        return Inertia::render('invoices/index', [
-            'success' => 'Tagihan berhasil dihapus.',
-        ]);
+        foreach ($facilities as $facility) {
+            InvoiceItem::create([
+                'invoice_id' => $invoice->id,
+                'facility_id' => $facility->id,
+                'description' => $facility->name,
+                'amount' => (int) $facility->price,
+            ]);
+        }
     }
 }
