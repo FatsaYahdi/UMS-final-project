@@ -125,102 +125,83 @@ export default function Welcome() {
                 </header>
 
                 {/* 2. HERO SECTION */}
-                <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-12 pb-16 lg:grid-cols-12 lg:pt-16 lg:pb-24">
+                <section id="home" className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden px-6 pt-28 pb-20 lg:grid-cols-[55fr_45fr] lg:gap-10 lg:pt-36 lg:pb-28">
                     {/* Left Copy */}
-                    <div className="space-y-6 lg:col-span-6">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/80 px-3 py-1 text-[11px] font-semibold text-[#B91C1C]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" />
-                            Platform Manajemen Kost Modern
+                    <div className="relative z-10">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/80 px-3 py-1 text-xs font-medium text-[#7F1D1D]">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Cara lebih cerdas mengelola kost Anda.</span>
+                            <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#B91C1C]" />
                         </div>
 
-                        <h1 className="text-4xl leading-[1.08] font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[3.5rem]">
-                            Bisnis Kost
-                            <br />
-                            Anda,
+                        <h1 className="mt-5 text-4xl leading-[1.02] font-extrabold tracking-tight text-stone-900 sm:text-5xl lg:text-[4.5rem]">
+                            Bisnis Kost Anda,
                             <br />
                             <span className="text-[#B91C1C]">Terkendali.</span>
                         </h1>
 
-                        <p className="max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">
-                            Kelola kamar, penghuni, tagihan otomatis, verifikasi pembayaran,
-                            hingga laporan keuangan bulanan dalam satu platform yang rapi
-                            dan mudah digunakan.
+                        <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+                            Berhenti mengelola kost Anda dengan spreadsheet dan pesan WhatsApp tanpa akhir. Kelola anak kost, pembayaran, kamar, dan laporan dalam satu platform sederhana.
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                             <Link
                                 href={auth?.user ? '/dashboard' : '/register'}
-                                className="inline-flex items-center gap-2 rounded-lg bg-[#B91C1C] px-5 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#991B1B]"
+                                className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#991B1B]"
                             >
-                                {auth?.user ? 'Buka Ruang Kerja' : 'Coba Gratis Sekarang'}
-                                <ArrowRight className="h-4 w-4" />
+                                Mulai Kelola
+                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                             </Link>
                             <a
-                                href="#dashboard-preview"
-                                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-5 py-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+                                href="#fitur"
+                                className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white/70 px-5 py-3 text-sm font-semibold text-stone-700 transition hover:bg-white"
                             >
-                                Lihat Demo Dashboard
+                                Jelajahi Fitur
                             </a>
                         </div>
 
-                        <div className="flex items-center gap-3 pt-2">
-                            <div className="flex -space-x-2">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-stone-800 text-[10px] font-bold text-white">
-                                    AR
-                                </span>
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-[#B91C1C] text-[10px] font-bold text-white">
-                                    DS
-                                </span>
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-amber-600 text-[10px] font-bold text-white">
-                                    NW
-                                </span>
+                        <div className="mt-9 flex items-center gap-3">
+                            <div className="flex -space-x-2.5">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-stone-800 text-[10px] font-semibold text-white">AR</span>
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-[#B91C1C] text-[10px] font-semibold text-white">DS</span>
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-amber-600 text-[10px] font-semibold text-white">NW</span>
                             </div>
-                            <p className="text-xs text-stone-500">
-                                Dipercaya <strong className="text-stone-800">1.200+</strong>{' '}
-                                pemilik kost di seluruh Indonesia
+                            <p className="text-sm text-stone-600">
+                                Dipercaya oleh <strong className="font-semibold text-stone-900">1.200+ pemilik kost</strong>{' '}
+                                di seluruh Indonesia
                             </p>
                         </div>
                     </div>
 
                     {/* Right Hero Dashboard Mockup */}
-                    <div className="lg:col-span-6">
-                        <div className="relative rounded-2xl border border-stone-200/90 bg-white p-4 shadow-[0_24px_60px_-15px_rgba(28,25,23,0.12)] sm:p-5">
+                    <div className="relative">
+                        <div className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-[0_24px_60px_-15px_rgba(28,25,23,0.12)] sm:p-5">
                             {/* Browser Top Bar */}
                             <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
                                 <div className="flex items-center gap-1.5">
                                     <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                                    <span className="ml-2 text-[11px] font-medium text-stone-400">
-                                        app.kostpilot.id/dashboard
-                                    </span>
+                                    <span className="ml-2 text-[11px] font-medium text-stone-400">app.kostpilot.id/dashboard</span>
                                 </div>
-                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                    ● Online
-                                </span>
+                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">● Online</span>
                             </div>
 
                             {/* Mini KPI Row */}
                             <div className="grid grid-cols-3 gap-2.5">
                                 <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3">
                                     <p className="text-[10px] text-stone-500">Okupansi</p>
-                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">
-                                        92%
-                                    </p>
+                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">92%</p>
                                     <p className="text-[10px] text-emerald-600">22/24 Kamar</p>
                                 </div>
                                 <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3">
                                     <p className="text-[10px] text-stone-500">Pemasukan</p>
-                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">
-                                        Rp 28,4jt
-                                    </p>
+                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">Rp 28,4jt</p>
                                     <p className="text-[10px] text-emerald-600">+12% bln ini</p>
                                 </div>
                                 <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3">
                                     <p className="text-[10px] text-stone-500">Tagihan</p>
-                                    <p className="mt-0.5 text-base font-extrabold text-[#B91C1C]">
-                                        2 Pending
-                                    </p>
+                                    <p className="mt-0.5 text-base font-extrabold text-[#B91C1C]">2 Pending</p>
                                     <p className="text-[10px] text-stone-500">Jatuh tempo H-2</p>
                                 </div>
                             </div>
@@ -229,39 +210,25 @@ export default function Welcome() {
                             <div className="mt-4 grid grid-cols-12 gap-3 rounded-xl border border-stone-100 bg-white p-3.5">
                                 <div className="col-span-8">
                                     <div className="mb-2 flex items-center justify-between">
-                                        <span className="text-[11px] font-bold text-stone-800">
-                                            Tren Pendapatan Bulanan
-                                        </span>
-                                        <span className="text-[10px] text-stone-400">
-                                            2026
-                                        </span>
+                                        <span className="text-[11px] font-bold text-stone-800">Tren Pendapatan Bulanan</span>
+                                        <span className="text-[10px] text-stone-400">2026</span>
                                     </div>
                                     <div className="flex h-24 items-end gap-1.5 pt-2">
-                                        {[42, 55, 48, 65, 70, 62, 78, 84, 76, 90, 88, 100].map(
-                                            (val, idx) => (
-                                                <div
-                                                    key={idx}
-                                                    style={{ height: `${val}%` }}
-                                                    className={`flex-1 rounded-t-sm ${
-                                                        idx >= 9
-                                                            ? 'bg-[#B91C1C]'
-                                                            : 'bg-red-200'
-                                                    }`}
-                                                />
-                                            ),
-                                        )}
+                                        {[42, 55, 48, 65, 70, 62, 78, 84, 76, 90, 88, 100].map((val, idx) => (
+                                            <div
+                                                key={idx}
+                                                style={{ height: `${val}%` }}
+                                                className={`flex-1 rounded-t-sm ${idx >= 9 ? 'bg-[#B91C1C]' : 'bg-red-200'}`}
+                                            />
+                                        ))}
                                     </div>
                                 </div>
 
                                 <div className="col-span-4 flex flex-col items-center justify-center border-l border-stone-100 pl-3">
                                     <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-[6px] border-[#B91C1C]">
-                                        <span className="text-xs font-extrabold text-stone-900">
-                                            92%
-                                        </span>
+                                        <span className="text-xs font-extrabold text-stone-900">92%</span>
                                     </div>
-                                    <span className="mt-2 text-[10px] font-medium text-stone-500">
-                                        Kamar Terisi
-                                    </span>
+                                    <span className="mt-2 text-[10px] font-medium text-stone-500">Kamar Terisi</span>
                                 </div>
                             </div>
 
@@ -269,13 +236,32 @@ export default function Welcome() {
                             <div className="mt-3 flex items-center justify-between rounded-xl border border-red-100 bg-red-50/70 px-3.5 py-2.5">
                                 <div className="flex items-center gap-2.5">
                                     <Bell className="h-4 w-4 text-[#B91C1C]" />
-                                    <span className="text-[11px] font-medium text-stone-800">
-                                        Pengingat jatuh tempo terkirim ke 2 penghuni
-                                    </span>
+                                    <span className="text-[11px] font-medium text-stone-800">Pengingat jatuh tempo terkirim ke 2 penghuni</span>
                                 </div>
-                                <span className="text-[10px] font-bold text-[#B91C1C]">
-                                    Otomatis
-                                </span>
+                                <span className="text-[10px] font-bold text-[#B91C1C]">Otomatis</span>
+                            </div>
+                        </div>
+
+                        {/* Floating payment card */}
+                        <div className="absolute -left-3 top-16 hidden items-center gap-2.5 rounded-xl border border-stone-200 bg-white p-3 shadow-lg sm:flex lg:-left-6">
+                            <span className="grid h-8 w-8 place-items-center rounded-md bg-red-50 text-[#B91C1C]"><Check className="h-4 w-4" strokeWidth={2.5} /></span>
+                            <div className="pr-1">
+                                <div className="text-[11px] font-semibold text-stone-900">Pembayaran diterima</div>
+                                <div className="text-[10px] text-stone-600">Rp 850.000 dari Andi Pratama</div>
+                            </div>
+                        </div>
+
+                        {/* Floating occupancy card */}
+                        <div className="absolute -right-3 bottom-12 hidden items-center gap-2.5 rounded-xl border border-stone-200 bg-white p-3 shadow-lg sm:flex lg:-right-6">
+                            <div className="relative grid h-8 w-8 place-items-center">
+                                <svg width={32} height={32} viewBox="0 0 32 32" className="-rotate-90">
+                                    <circle cx={16} cy={16} r={13} fill="none" stroke="rgba(26,26,26,0.10)" strokeWidth={4} />
+                                    <circle cx={16} cy={16} r={13} fill="none" stroke="#D08A82" strokeWidth={4} strokeLinecap="round" strokeDasharray={`${(86 / 100) * 2 * Math.PI * 13} ${2 * Math.PI * 13}`} />
+                                </svg>
+                            </div>
+                            <div className="pr-1">
+                                <div className="text-[11px] font-semibold text-stone-900">Tingkat okupansi</div>
+                                <div className="text-[10px] text-stone-600">86% — di atas target</div>
                             </div>
                         </div>
                     </div>
@@ -286,7 +272,7 @@ export default function Welcome() {
                     <div className="mx-auto max-w-6xl px-6">
                         <div className="grid grid-cols-2 gap-8 border-b border-white/15 pb-8 sm:grid-cols-5">
                             <div className="col-span-2 sm:col-span-1">
-                                <p className="text-3xl font-extrabold tracking-tight">
+                                <p className="text-2xl font-extrabold tracking-tight">
                                     1,200+
                                 </p>
                                 <p className="mt-1 text-xs text-red-200">

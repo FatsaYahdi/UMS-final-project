@@ -69,19 +69,19 @@ export default function OwnerDashboard({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard — KostPilot" />
 
-            <div className="flex flex-1 flex-col gap-6 bg-[#FAF8F5]/60 p-4 md:p-6">
-                {/* Maroon Hero Banner matching KostPilot theme */}
-                <div className="rounded-2xl bg-[#6D1212] p-6 text-white shadow-sm md:p-7">
+            <div className="flex flex-1 flex-col gap-6 bg-background p-4 text-foreground md:p-6">
+                {/* Hero Banner */}
+                <div className="rounded-2xl bg-secondary p-6 text-primary-foreground shadow-sm md:p-7">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                         <div>
-                            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-medium text-red-100">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-0.5 text-[11px] font-medium text-primary-foreground/80">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                                 Panel Pemilik Kost • {auth?.user?.name ?? 'Owner'}
                             </div>
                             <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">
                                 Ringkasan Operasional Kost
                             </h1>
-                            <p className="mt-1 text-xs text-red-100/85 sm:text-sm">
+                            <p className="mt-1 text-xs text-primary-foreground/80 sm:text-sm">
                                 Pantau tingkat hunian kamar, penghuni aktif, tagihan
                                 berjalan, dan pemasukan bulan ini.
                             </p>
@@ -90,14 +90,14 @@ export default function OwnerDashboard({
                         <div className="flex flex-wrap items-center gap-2.5">
                             <Link
                                 href="/facilities"
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary-foreground/20"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Kelola Fasilitas
                             </Link>
                             <Link
                                 href="/incomes"
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#6D1212] shadow-2xs transition hover:bg-red-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-background px-3.5 py-2 text-xs font-bold text-foreground shadow-2xs transition hover:bg-muted"
                             >
                                 <FileSpreadsheet className="h-3.5 w-3.5" />
                                 Laporan PDF
@@ -109,99 +109,99 @@ export default function OwnerDashboard({
                 {/* 4 KPI Stat Cards */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {/* Okupansi Kamar */}
-                    <div className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
+                    <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-stone-500">
+                            <span className="text-xs font-semibold text-muted-foreground">
                                 Okupansi Kamar
                             </span>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-[#B91C1C]">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                 <Building2 className="h-4 w-4" />
                             </div>
                         </div>
 
                         <div className="mt-3 flex items-baseline gap-2">
-                            <span className="text-2xl font-extrabold text-stone-900">
+                            <span className="text-2xl font-extrabold">
                                 {occupiedRooms}/{totalRooms}
                             </span>
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                                 {occupancyRate}% terisi
                             </span>
                         </div>
 
-                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                             <div
                                 style={{ width: `${occupancyRate}%` }}
-                                className="h-full rounded-full bg-[#B91C1C] transition-all duration-500"
+                                className="h-full rounded-full bg-primary transition-all duration-500"
                             />
                         </div>
 
-                        <p className="mt-2 text-xs text-stone-500">
+                        <p className="mt-2 text-xs text-muted-foreground">
                             {availableCount} kamar tersedia saat ini
                         </p>
                     </div>
 
                     {/* Penghuni Aktif */}
-                    <div className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
+                    <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-stone-500">
+                            <span className="text-xs font-semibold text-muted-foreground">
                                 Penghuni Aktif
                             </span>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-100 text-stone-700">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-foreground">
                                 <Users className="h-4 w-4" />
                             </div>
                         </div>
 
                         <div className="mt-3">
-                            <span className="text-2xl font-extrabold text-stone-900">
+                            <span className="text-2xl font-extrabold">
                                 {stats.activeTenants ?? 0}
                             </span>
                         </div>
 
-                        <p className="mt-5 text-xs text-stone-500">
+                        <p className="mt-5 text-xs text-muted-foreground">
                             Kontrak sewa sedang berjalan
                         </p>
                     </div>
 
                     {/* Tagihan Belum Lunas */}
-                    <div className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
+                    <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-stone-500">
+                            <span className="text-xs font-semibold text-muted-foreground">
                                 Tagihan Belum Lunas
                             </span>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400">
                                 <AlertCircle className="h-4 w-4" />
                             </div>
                         </div>
 
                         <div className="mt-3">
-                            <span className="text-2xl font-extrabold text-amber-700">
+                            <span className="text-2xl font-extrabold text-amber-700 dark:text-amber-400">
                                 {stats.unpaidInvoices ?? 0}
                             </span>
                         </div>
 
-                        <p className="mt-5 text-xs text-stone-500">
+                        <p className="mt-5 text-xs text-muted-foreground">
                             Menunggu pembayaran / verifikasi
                         </p>
                     </div>
 
                     {/* Pemasukan Bulan Ini */}
-                    <div className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
+                    <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-stone-500">
+                            <span className="text-xs font-semibold text-muted-foreground">
                                 Pemasukan Bulan Ini
                             </span>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                                 <Wallet className="h-4 w-4" />
                             </div>
                         </div>
 
                         <div className="mt-3">
-                            <span className="text-2xl font-extrabold text-emerald-700">
+                            <span className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
                                 {formatRupiah(stats.monthlyIncome ?? 0)}
                             </span>
                         </div>
 
-                        <p className="mt-5 text-xs text-stone-500">
+                        <p className="mt-5 text-xs text-muted-foreground">
                             Total pembayaran terverifikasi
                         </p>
                     </div>
@@ -210,17 +210,17 @@ export default function OwnerDashboard({
                 {/* Bottom Two Columns */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     {/* Tagihan Terbaru */}
-                    <div className="flex flex-col rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
-                        <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div className="flex flex-col rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
+                        <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                             <div className="flex items-center gap-2">
-                                <Receipt className="h-4 w-4 text-[#B91C1C]" />
-                                <h2 className="text-sm font-bold text-stone-900">
+                                <Receipt className="h-4 w-4 text-primary" />
+                                <h2 className="text-sm font-bold">
                                     Tagihan Terbaru
                                 </h2>
                             </div>
                             <Link
                                 href="/invoices"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                             >
                                 Lihat semua
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -228,34 +228,34 @@ export default function OwnerDashboard({
                         </div>
 
                         {recentInvoices.length > 0 ? (
-                            <div className="divide-y divide-stone-100">
+                            <div className="divide-y divide-border">
                                 {recentInvoices.map((inv) => (
                                     <div
                                         key={inv.id}
                                         className="flex items-center justify-between py-3 text-sm"
                                     >
                                         <div>
-                                            <p className="font-semibold text-stone-900">
+                                            <p className="font-semibold">
                                                 {inv.invoice_number ?? `INV-#${inv.id}`}
                                             </p>
-                                            <p className="text-xs text-stone-500">
+                                            <p className="text-xs text-muted-foreground">
                                                 {inv.tenant_name ?? 'Penghuni'} • Kamar{' '}
                                                 {inv.room_number ?? '-'}
                                             </p>
                                         </div>
-                                        <span className="font-bold text-stone-900">
+                                        <span className="font-bold">
                                             {formatRupiah(inv.amount ?? 0)}
                                         </span>
                                     </div>
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FAF8F5] py-10 text-center">
-                                <Receipt className="mb-2 h-7 w-7 text-stone-300" />
-                                <p className="text-xs font-semibold text-stone-600">
+                            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/50 py-10 text-center">
+                                <Receipt className="mb-2 h-7 w-7 text-muted-foreground/50" />
+                                <p className="text-xs font-semibold text-muted-foreground">
                                     Belum ada data tagihan tercatat
                                 </p>
-                                <p className="mt-0.5 text-[11px] text-stone-400">
+                                <p className="mt-0.5 text-[11px] text-muted-foreground/70">
                                     Tagihan penghuni terbaru akan tampil di sini.
                                 </p>
                             </div>
@@ -263,17 +263,17 @@ export default function OwnerDashboard({
                     </div>
 
                     {/* Kamar Kosong */}
-                    <div className="flex flex-col rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs">
-                        <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div className="flex flex-col rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs">
+                        <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                             <div className="flex items-center gap-2">
-                                <DoorOpen className="h-4 w-4 text-[#B91C1C]" />
-                                <h2 className="text-sm font-bold text-stone-900">
+                                <DoorOpen className="h-4 w-4 text-primary" />
+                                <h2 className="text-sm font-bold">
                                     Kamar Kosong (Siap Huni)
                                 </h2>
                             </div>
                             <Link
                                 href="/rooms"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                             >
                                 Kelola kamar
                                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -285,32 +285,32 @@ export default function OwnerDashboard({
                                 {availableRooms.map((room) => (
                                     <div
                                         key={room.id}
-                                        className="rounded-lg border border-stone-200 bg-[#FAF8F5] p-3.5"
+                                        className="rounded-lg border border-border bg-muted/50 p-3.5"
                                     >
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm font-bold text-stone-900">
+                                            <span className="text-sm font-bold">
                                                 Kamar {room.room_number}
                                             </span>
-                                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                            <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                                                 Tersedia
                                             </span>
                                         </div>
-                                        <p className="mt-1 text-xs text-stone-500">
+                                        <p className="mt-1 text-xs text-muted-foreground">
                                             {room.type ?? 'Standar'}
                                         </p>
-                                        <p className="mt-2 text-xs font-bold text-[#B91C1C]">
+                                        <p className="mt-2 text-xs font-bold text-primary">
                                             {formatRupiah(room.price ?? 0)} / bulan
                                         </p>
                                     </div>
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-stone-200 bg-[#FAF8F5] py-10 text-center">
-                                <DoorOpen className="mb-2 h-7 w-7 text-stone-300" />
-                                <p className="text-xs font-semibold text-stone-600">
+                            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/50 py-10 text-center">
+                                <DoorOpen className="mb-2 h-7 w-7 text-muted-foreground/50" />
+                                <p className="text-xs font-semibold text-muted-foreground">
                                     Tidak ada data kamar kosong saat ini
                                 </p>
-                                <p className="mt-0.5 text-[11px] text-stone-400">
+                                <p className="mt-0.5 text-[11px] text-muted-foreground/70">
                                     Tambahkan unit kamar baru melalui menu Rooms.
                                 </p>
                             </div>
