@@ -69,7 +69,11 @@ interface PaymentsPageProps {
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Payments',
+        title: 'Dashboard',
+        href: '/dashboard',
+    },
+    {
+        title: 'Pembayaran',
         href: '/payments',
     },
 ];

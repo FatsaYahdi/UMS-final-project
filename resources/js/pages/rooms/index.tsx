@@ -27,9 +27,19 @@ interface Room {
     } | null;
 }
 
+const statusLabels: Record<Room['status'], string> = {
+    available: 'Tersedia',
+    occupied: 'Terisi',
+    maintenance: 'Perbaikan',
+};
+
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Rooms',
+        title: 'Dashboard',
+        href: '/dashboard',
+    },
+    {
+        title: 'Kamar',
         href: '/rooms',
     },
 ];
@@ -45,6 +55,18 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
         status: 'available' as Room['status'],
         notes: '',
     });
+
+    const formatRupiah = (amount: number) =>
+        new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+        }).format(amount);
+
+    const handlePriceChange = (raw: string) => {
+        const digitsOnly = raw.replace(/[^0-9]/g, '');
+        setData('price', digitsOnly);
+    };
 
     const openCreate = () => {
         setEditingRoom(null);
@@ -91,17 +113,17 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Rooms" />
+            <Head title="Kamar" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
                 {/* Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
-                            Ruangan
+                            Ruangan / Kamar
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Kelola daftar ruangan kost.
+                            Kelola daftar kamar kost beserta harga sewa dan ketersediaannya.
                         </p>
                     </div>
                     <button
@@ -110,7 +132,7 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition hover:bg-primary/90"
                     >
                         <Plus className="h-4 w-4" />
-                        Tambah Ruangan
+                        Tambah Kamar
                     </button>
                 </div>
 
@@ -118,19 +140,19 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-muted/50 border-b">
                             <tr>
-                                <th className="p-3">Number</th>
-                                <th className="p-3">Price</th>
+                                <th className="p-3">Nomor Kamar</th>
+                                <th className="p-3">Harga / Bulan</th>
                                 <th className="p-3">Status</th>
-                                <th className="p-3">Tenant</th>
-                                <th className="p-3">Notes</th>
-                                <th className="p-3 text-right">Actions</th>
+                                <th className="p-3">Penghuni</th>
+                                <th className="p-3">Keterangan</th>
+                                <th className="p-3 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             {rooms.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="text-muted-foreground p-6 text-center">
-                                        No rooms yet.
+                                        Belum ada data kamar.
                                     </td>
                                 </tr>
                             ) : (
@@ -138,7 +160,7 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                                     <tr key={room.id} className="border-b last:border-0">
                                         <td className="p-3 font-medium">{room.number}</td>
                                         <td className="p-3">Rp {room.price.toLocaleString('id-ID')}</td>
-                                        <td className="p-3 capitalize">{room.status}</td>
+                                        <td className="p-3">{statusLabels[room.status]}</td>
                                         <td className="p-3">{room.active_tenancy?.user.name ?? '-'}</td>
                                         <td className="text-muted-foreground p-3">{room.notes ?? '-'}</td>
                                         <td className="space-x-2 p-3 text-right">
@@ -150,7 +172,7 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                                                 variant="destructive"
                                                 onClick={() => setDeletingRoom(room)}
                                             >
-                                                Delete
+                                                Hapus
                                             </Button>
                                         </td>
                                     </tr>
@@ -161,37 +183,47 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                 </div>
             </div>
 
-            {/* Create / Edit Modal */}
+            {/* Modal Tambah / Edit */}
             <Dialog open={formOpen} onOpenChange={setFormOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>{editingRoom ? `Edit Room ${editingRoom.number}` : 'Add Room'}</DialogTitle>
+                        <DialogTitle>
+                            {editingRoom ? `Edit Kamar ${editingRoom.number}` : 'Tambah Kamar Baru'}
+                        </DialogTitle>
                         <DialogDescription>
-                            {editingRoom ? 'Update room details and availability.' : 'Create new room entry.'}
+                            {editingRoom
+                                ? 'Perbarui detail kamar dan status ketersediaan.'
+                                : 'Masukkan informasi kamar baru.'}
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={submit} className="grid gap-4">
+                    <form onSubmit={submit} noValidate className="grid gap-4">
                         <div className="grid gap-1.5">
-                            <Label htmlFor="number">Room Number</Label>
+                            <Label htmlFor="number">Nomor Kamar</Label>
                             <Input
                                 id="number"
                                 value={data.number}
                                 onChange={(e) => setData('number', e.target.value)}
-                                placeholder="K-01"
+                                placeholder="Contoh: K-01"
                             />
                             <InputError message={errors.number} />
                         </div>
 
                         <div className="grid gap-1.5">
-                            <Label htmlFor="price">Monthly Price (IDR)</Label>
+                            <Label htmlFor="price">Harga Sewa per Bulan (Rp)</Label>
                             <Input
                                 id="price"
-                                type="number"
+                                type="text"
+                                inputMode="numeric"
                                 value={data.price}
-                                onChange={(e) => setData('price', e.target.value)}
-                                placeholder="1000000"
+                                onChange={(e) => handlePriceChange(e.target.value)}
+                                placeholder="Contoh: 1000000"
                             />
+                            {data.price !== '' && (
+                                <p className="text-xs text-muted-foreground">
+                                    Terbaca: {formatRupiah(Number(data.price))}
+                                </p>
+                            )}
                             <InputError message={errors.price} />
                         </div>
 
@@ -203,52 +235,56 @@ export default function RoomsIndex({ rooms }: { rooms: Room[] }) {
                                 onChange={(e) => setData('status', e.target.value as Room['status'])}
                                 className="border-input bg-background rounded-md border px-3 py-2 text-sm"
                             >
-                                <option value="available">Available</option>
-                                <option value="occupied">Occupied</option>
-                                <option value="maintenance">Maintenance</option>
+                                <option value="available">Tersedia</option>
+                                <option value="occupied">Terisi</option>
+                                <option value="maintenance">Perbaikan</option>
                             </select>
                             <InputError message={errors.status} />
                         </div>
 
                         <div className="grid gap-1.5">
-                            <Label htmlFor="notes">Notes</Label>
+                            <Label htmlFor="notes">Keterangan (Opsional)</Label>
                             <Input
                                 id="notes"
                                 value={data.notes}
                                 onChange={(e) => setData('notes', e.target.value)}
-                                placeholder="AC, WiFi, inside bathroom"
+                                placeholder="Contoh: AC, WiFi, kamar mandi dalam"
                             />
                             <InputError message={errors.notes} />
                         </div>
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>
-                                Cancel
+                                Batal
                             </Button>
                             <Button type="submit" disabled={processing}>
-                                {editingRoom ? 'Update' : 'Save'}
+                                {processing
+                                    ? 'Menyimpan...'
+                                    : editingRoom
+                                      ? 'Perbarui'
+                                      : 'Simpan'}
                             </Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>
             </Dialog>
 
-            {/* Delete Confirm Modal */}
+            {/* Modal Konfirmasi Hapus */}
             <Dialog open={!!deletingRoom} onOpenChange={(open) => !open && setDeletingRoom(null)}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Delete Room {deletingRoom?.number}?</DialogTitle>
+                        <DialogTitle>Hapus Kamar {deletingRoom?.number}?</DialogTitle>
                         <DialogDescription>
-                            Action permanent. Rooms with tenancy history cannot be deleted.
+                            Tindakan ini permanen. Kamar yang memiliki riwayat penyewaan tidak dapat dihapus.
                         </DialogDescription>
                     </DialogHeader>
 
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={() => setDeletingRoom(null)}>
-                            Cancel
+                            Batal
                         </Button>
                         <Button type="button" variant="destructive" onClick={confirmDelete}>
-                            Delete
+                            Hapus
                         </Button>
                     </DialogFooter>
                 </DialogContent>
