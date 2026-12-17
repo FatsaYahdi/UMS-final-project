@@ -1,6 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
+    AlertCircle,
     ArrowRight,
+    ArrowUpRight,
     BarChart3,
     Bell,
     Building2,
@@ -11,11 +13,26 @@ import {
     DoorOpen,
     FileSpreadsheet,
     LayoutDashboard,
+    Plus,
     Quote,
+    Receipt,
     ShieldCheck,
+    TrendingUp,
     Users,
+    Wallet,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
 
 interface PageProps {
     auth?: {
@@ -27,6 +44,64 @@ interface PageProps {
     };
     [key: string]: unknown;
 }
+
+const sampleRevenueData = [
+    { month: 'Jul', total: 4200000 },
+    { month: 'Agu', total: 5100000 },
+    { month: 'Sep', total: 4850000 },
+    { month: 'Okt', total: 5900000 },
+    { month: 'Nov', total: 6350000 },
+    { month: 'Des', total: 7200000 },
+];
+
+const sampleRecentInvoices = [
+    {
+        id: 1,
+        invoice_number: 'INV-2026-014',
+        tenant_name: 'Raka Pratama',
+        room_number: 'A-01',
+        amount: 1200000,
+    },
+    {
+        id: 2,
+        invoice_number: 'INV-2026-015',
+        tenant_name: 'Nadia Putri',
+        room_number: 'A-02',
+        amount: 1350000,
+    },
+];
+
+const sampleAvailableRooms = [
+    {
+        id: 1,
+        room_number: 'B-03',
+        type: 'Deluxe AC',
+        price: 1500000,
+    },
+    {
+        id: 2,
+        room_number: 'B-05',
+        type: 'Standar',
+        price: 950000,
+    },
+];
+
+const formatRupiah = (amount: number) =>
+    new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+    }).format(amount);
+
+const formatShortRupiah = (value: number) => {
+    if (value >= 1_000_000) {
+        return `Rp ${(value / 1_000_000).toFixed(1)}jt`;
+    }
+    if (value >= 1_000) {
+        return `Rp ${Math.round(value / 1_000)}rb`;
+    }
+    return `Rp ${value}`;
+};
 
 const faqs = [
     {
@@ -100,6 +175,10 @@ export default function Welcome() {
     const { auth } = usePage<PageProps>().props;
     const [openFaq, setOpenFaq] = useState<number | null>(0);
     const [scrolled, setScrolled] = useState(false);
+    const [heroChartType, setHeroChartType] = useState<'bar' | 'area'>('bar');
+    const [previewChartType, setPreviewChartType] = useState<'bar' | 'area'>(
+        'bar',
+    );
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 12);
@@ -258,166 +337,290 @@ export default function Welcome() {
                         </div>
                     </Reveal>
 
-                    {/* Right Hero Dashboard Mockup */}
+                    {/* Right Hero Dashboard Mockup (Mirrors OwnerDashboard) */}
                     <Reveal delay={120} className="relative lg:col-span-6">
-                        <div className="relative rounded-2xl border border-stone-200/90 bg-white p-4 shadow-[0_24px_60px_-15px_rgba(28,25,23,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_70px_-15px_rgba(28,25,23,0.18)] sm:p-5">
+                        <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-4 shadow-[0_24px_60px_-15px_rgba(28,25,23,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_70px_-15px_rgba(28,25,23,0.18)] sm:p-5">
                             {/* Browser Top Bar */}
-                            <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
+                            <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-2.5">
                                 <div className="flex items-center gap-1.5">
                                     <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                                     <span className="ml-2 text-[11px] font-medium text-stone-400">
-                                        app.kostpilot.id/dashboard
+                                        kostpilot.id/dashboard
                                     </span>
                                 </div>
-                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                     ● Online
                                 </span>
                             </div>
 
-                            {/* Mini KPI Row */}
-                            <div className="grid grid-cols-3 gap-2.5">
-                                <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3 transition hover:border-red-100 hover:bg-red-50/30">
-                                    <p className="text-[10px] text-stone-500">
-                                        Okupansi
-                                    </p>
-                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">
-                                        92%
-                                    </p>
-                                    <p className="text-[10px] text-emerald-600">
-                                        22/24 Kamar
-                                    </p>
+                            {/* Mini Owner Hero Banner */}
+                            <div className="rounded-xl bg-[#1C1917] p-3.5 text-white">
+                                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-white/80">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                    Panel Pemilik Kost • Owner
                                 </div>
-                                <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3 transition hover:border-red-100 hover:bg-red-50/30">
-                                    <p className="text-[10px] text-stone-500">
-                                        Pemasukan
-                                    </p>
-                                    <p className="mt-0.5 text-base font-extrabold text-stone-900">
-                                        Rp 28,4jt
-                                    </p>
-                                    <p className="text-[10px] text-emerald-600">
-                                        +12% bln ini
-                                    </p>
-                                </div>
-                                <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3 transition hover:border-red-100 hover:bg-red-50/30">
-                                    <p className="text-[10px] text-stone-500">
-                                        Tagihan
-                                    </p>
-                                    <p className="mt-0.5 text-base font-extrabold text-[#B91C1C]">
-                                        2 Pending
-                                    </p>
-                                    <p className="text-[10px] text-stone-500">
-                                        Jatuh tempo H-2
-                                    </p>
-                                </div>
+                                <p className="mt-1.5 text-sm font-extrabold tracking-tight">
+                                    Ringkasan Operasional Kost
+                                </p>
+                                <p className="text-[10px] text-white/70">
+                                    Pantau hunian kamar, penghuni aktif, tagihan, dan pemasukan bulan ini.
+                                </p>
                             </div>
 
-                            {/* Mini Revenue Bar Chart + Donut */}
-                            <div className="mt-4 grid grid-cols-12 gap-3 rounded-xl border border-stone-100 bg-white p-3.5">
-                                <div className="col-span-8">
-                                    <div className="mb-2 flex items-center justify-between">
-                                        <span className="text-[11px] font-bold text-stone-800">
-                                            Tren Pendapatan Bulanan
+                            {/* Mini 4 KPI Stat Cards */}
+                            <div className="mt-3 grid grid-cols-2 gap-2.5">
+                                <div className="rounded-lg border border-stone-200 bg-white p-2.5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-semibold text-stone-500">
+                                            Okupansi Kamar
                                         </span>
-                                        <span className="text-[10px] text-stone-400">
-                                            2026
+                                        <Building2 className="h-3.5 w-3.5 text-[#B91C1C]" />
+                                    </div>
+                                    <div className="mt-1 flex items-baseline gap-1.5">
+                                        <span className="text-sm font-extrabold text-stone-900">
+                                            10/12
+                                        </span>
+                                        <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
+                                            83%
                                         </span>
                                     </div>
-                                    <div className="flex h-24 items-end gap-1.5 pt-2">
-                                        {[
-                                            42, 55, 48, 65, 70, 62, 78, 84, 76,
-                                            90, 88, 100,
-                                        ].map((val, idx) => (
-                                            <div
-                                                key={idx}
-                                                style={{ height: `${val}%` }}
-                                                className={`flex-1 rounded-t-sm transition-all duration-200 hover:bg-[#991B1B] ${
-                                                    idx >= 9
-                                                        ? 'bg-[#B91C1C]'
-                                                        : 'bg-red-200 hover:bg-[#B91C1C]'
-                                                }`}
-                                            />
-                                        ))}
+                                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-stone-100">
+                                        <div
+                                            style={{ width: '83%' }}
+                                            className="h-full rounded-full bg-[#B91C1C]"
+                                        />
                                     </div>
                                 </div>
 
-                                <div className="col-span-4 flex flex-col items-center justify-center border-l border-stone-100 pl-3">
-                                    <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-[6px] border-[#B91C1C] transition-transform duration-300 hover:scale-105">
-                                        <span className="text-xs font-extrabold text-stone-900">
-                                            92%
+                                <div className="rounded-lg border border-stone-200 bg-white p-2.5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-semibold text-stone-500">
+                                            Penghuni Aktif
+                                        </span>
+                                        <Users className="h-3.5 w-3.5 text-stone-600" />
+                                    </div>
+                                    <p className="mt-1 text-sm font-extrabold text-stone-900">
+                                        10
+                                    </p>
+                                    <p className="text-[9px] text-stone-400">
+                                        Kontrak berjalan
+                                    </p>
+                                </div>
+
+                                <div className="rounded-lg border border-stone-200 bg-white p-2.5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-semibold text-stone-500">
+                                            Tagihan Belum Lunas
+                                        </span>
+                                        <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+                                    </div>
+                                    <p className="mt-1 text-sm font-extrabold text-amber-700">
+                                        2
+                                    </p>
+                                    <p className="text-[9px] text-stone-400">
+                                        Menunggu verifikasi
+                                    </p>
+                                </div>
+
+                                <div className="rounded-lg border border-stone-200 bg-white p-2.5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-semibold text-stone-500">
+                                            Pemasukan Bulan Ini
+                                        </span>
+                                        <Wallet className="h-3.5 w-3.5 text-emerald-600" />
+                                    </div>
+                                    <p className="mt-1 text-sm font-extrabold text-emerald-700">
+                                        Rp 7.200.000
+                                    </p>
+                                    <p className="text-[9px] text-stone-400">
+                                        Terverifikasi
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Mini Interactive Recharts Card */}
+                            <div className="mt-3 rounded-lg border border-stone-200 bg-white p-3">
+                                <div className="mb-2 flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5">
+                                        <BarChart3 className="h-3.5 w-3.5 text-[#B91C1C]" />
+                                        <span className="text-[11px] font-bold text-stone-900">
+                                            Grafik Pemasukan Bulanan
                                         </span>
                                     </div>
-                                    <span className="mt-2 text-[10px] font-medium text-stone-500">
-                                        Kamar Terisi
-                                    </span>
+                                    <div className="inline-flex rounded-md border border-stone-200 bg-stone-50 p-0.5">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setHeroChartType('bar')
+                                            }
+                                            className={`cursor-pointer rounded px-2 py-0.5 text-[9px] font-semibold transition ${
+                                                heroChartType === 'bar'
+                                                    ? 'bg-white text-[#B91C1C] shadow-2xs'
+                                                    : 'text-stone-500 hover:text-stone-800'
+                                            }`}
+                                        >
+                                            Batang
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setHeroChartType('area')
+                                            }
+                                            className={`cursor-pointer rounded px-2 py-0.5 text-[9px] font-semibold transition ${
+                                                heroChartType === 'area'
+                                                    ? 'bg-white text-[#B91C1C] shadow-2xs'
+                                                    : 'text-stone-500 hover:text-stone-800'
+                                            }`}
+                                        >
+                                            Area
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
 
-                            {/* Floating Notification Pill */}
-                            <div className="mt-3 flex items-center justify-between rounded-xl border border-red-100 bg-red-50/70 px-3.5 py-2.5 transition hover:bg-red-50">
-                                <div className="flex items-center gap-2.5">
-                                    <Bell className="h-4 w-4 text-[#B91C1C]" />
-                                    <span className="text-[11px] font-medium text-stone-800">
-                                        Pengingat jatuh tempo terkirim ke 2 penghuni
-                                    </span>
-                                </div>
-                                <span className="text-[10px] font-bold text-[#B91C1C]">
-                                    Otomatis
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Floating payment card */}
-                        <div className="absolute -left-3 top-16 hidden items-center gap-2.5 rounded-xl border border-stone-200 bg-white p-3 shadow-lg sm:flex lg:-left-6">
-                            <span className="grid h-8 w-8 place-items-center rounded-md bg-red-50 text-[#B91C1C]">
-                                <Check className="h-4 w-4" strokeWidth={2.5} />
-                            </span>
-                            <div className="pr-1">
-                                <div className="text-[11px] font-semibold text-stone-900">
-                                    Pembayaran diterima
-                                </div>
-                                <div className="text-[10px] text-stone-600">
-                                    Rp 850.000 dari Andi Pratama
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Floating occupancy card */}
-                        <div className="absolute -right-3 bottom-12 hidden items-center gap-2.5 rounded-xl border border-stone-200 bg-white p-3 shadow-lg sm:flex lg:-right-6">
-                            <div className="relative grid h-8 w-8 place-items-center">
-                                <svg
-                                    width={32}
-                                    height={32}
-                                    viewBox="0 0 32 32"
-                                    className="-rotate-90"
-                                >
-                                    <circle
-                                        cx={16}
-                                        cy={16}
-                                        r={13}
-                                        fill="none"
-                                        stroke="rgba(26,26,26,0.10)"
-                                        strokeWidth={4}
-                                    />
-                                    <circle
-                                        cx={16}
-                                        cy={16}
-                                        r={13}
-                                        fill="none"
-                                        stroke="#D08A82"
-                                        strokeWidth={4}
-                                        strokeLinecap="round"
-                                        strokeDasharray={`${(86 / 100) * 2 * Math.PI * 13} ${2 * Math.PI * 13}`}
-                                    />
-                                </svg>
-                            </div>
-                            <div className="pr-1">
-                                <div className="text-[11px] font-semibold text-stone-900">
-                                    Tingkat okupansi
-                                </div>
-                                <div className="text-[10px] text-stone-600">
-                                    86% — di atas target
+                                <div className="h-32 w-full">
+                                    <ResponsiveContainer
+                                        width="100%"
+                                        height="100%"
+                                    >
+                                        {heroChartType === 'bar' ? (
+                                            <BarChart
+                                                data={sampleRevenueData}
+                                                margin={{
+                                                    top: 4,
+                                                    right: 4,
+                                                    left: -18,
+                                                    bottom: 0,
+                                                }}
+                                            >
+                                                <CartesianGrid
+                                                    strokeDasharray="3 3"
+                                                    vertical={false}
+                                                    stroke="#E7E5E4"
+                                                />
+                                                <XAxis
+                                                    dataKey="month"
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{
+                                                        fill: '#78716C',
+                                                        fontSize: 10,
+                                                    }}
+                                                />
+                                                <YAxis
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{
+                                                        fill: '#78716C',
+                                                        fontSize: 9,
+                                                    }}
+                                                    tickFormatter={(v) =>
+                                                        `${(v / 1_000_000).toFixed(0)}jt`
+                                                    }
+                                                />
+                                                <Tooltip
+                                                    cursor={{
+                                                        fill: '#FEF2F2',
+                                                    }}
+                                                    formatter={(value) => [
+                                                        formatRupiah(
+                                                            Number(value ?? 0),
+                                                        ),
+                                                        'Pemasukan',
+                                                    ]}
+                                                    contentStyle={{
+                                                        borderRadius: '8px',
+                                                        border: '1px solid #E7E5E4',
+                                                        fontSize: '11px',
+                                                    }}
+                                                />
+                                                <Bar
+                                                    dataKey="total"
+                                                    fill="#B91C1C"
+                                                    radius={[4, 4, 0, 0]}
+                                                    maxBarSize={26}
+                                                />
+                                            </BarChart>
+                                        ) : (
+                                            <AreaChart
+                                                data={sampleRevenueData}
+                                                margin={{
+                                                    top: 4,
+                                                    right: 4,
+                                                    left: -18,
+                                                    bottom: 0,
+                                                }}
+                                            >
+                                                <defs>
+                                                    <linearGradient
+                                                        id="heroKostPilotRed"
+                                                        x1="0"
+                                                        y1="0"
+                                                        x2="0"
+                                                        y2="1"
+                                                    >
+                                                        <stop
+                                                            offset="5%"
+                                                            stopColor="#B91C1C"
+                                                            stopOpacity={0.28}
+                                                        />
+                                                        <stop
+                                                            offset="95%"
+                                                            stopColor="#B91C1C"
+                                                            stopOpacity={0.02}
+                                                        />
+                                                    </linearGradient>
+                                                </defs>
+                                                <CartesianGrid
+                                                    strokeDasharray="3 3"
+                                                    vertical={false}
+                                                    stroke="#E7E5E4"
+                                                />
+                                                <XAxis
+                                                    dataKey="month"
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{
+                                                        fill: '#78716C',
+                                                        fontSize: 10,
+                                                    }}
+                                                />
+                                                <YAxis
+                                                    axisLine={false}
+                                                    tickLine={false}
+                                                    tick={{
+                                                        fill: '#78716C',
+                                                        fontSize: 9,
+                                                    }}
+                                                    tickFormatter={(v) =>
+                                                        `${(v / 1_000_000).toFixed(0)}jt`
+                                                    }
+                                                />
+                                                <Tooltip
+                                                    formatter={(value) => [
+                                                        formatRupiah(
+                                                            Number(value ?? 0),
+                                                        ),
+                                                        'Pemasukan',
+                                                    ]}
+                                                    contentStyle={{
+                                                        borderRadius: '8px',
+                                                        border: '1px solid #E7E5E4',
+                                                        fontSize: '11px',
+                                                    }}
+                                                />
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="total"
+                                                    stroke="#B91C1C"
+                                                    strokeWidth={2}
+                                                    fillOpacity={1}
+                                                    fill="url(#heroKostPilotRed)"
+                                                />
+                                            </AreaChart>
+                                        )}
+                                    </ResponsiveContainer>
                                 </div>
                             </div>
                         </div>
@@ -547,7 +750,7 @@ export default function Welcome() {
                                 <div className="mt-4 divide-y divide-stone-100 rounded-xl border border-stone-100 px-3">
                                     <div className="flex items-center justify-between py-2.5 text-xs">
                                         <span className="font-semibold text-stone-800">
-                                            Raka Pratama • Kamar A-01
+                                            Lionel Messi • Kamar M-10
                                         </span>
                                         <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                             Aktif
@@ -555,7 +758,7 @@ export default function Welcome() {
                                     </div>
                                     <div className="flex items-center justify-between py-2.5 text-xs">
                                         <span className="font-semibold text-stone-800">
-                                            Nadia Putri • Kamar A-02
+                                            Cristiano Ronaldo • Kamar R-7
                                         </span>
                                         <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                             Aktif
@@ -631,7 +834,7 @@ export default function Welcome() {
                     </div>
                 </section>
 
-                {/* 5. DARK MAROON FULL DASHBOARD SHOWCASE */}
+                {/* 5. DARK MAROON FULL DASHBOARD SHOWCASE (Mirrors OwnerDashboard) */}
                 <section
                     id="dashboard-preview"
                     className="scroll-mt-16 bg-[#5C0F0F] py-20 text-white"
@@ -648,8 +851,8 @@ export default function Welcome() {
                             </h2>
                             <p className="mt-3 text-sm leading-relaxed text-red-100/85">
                                 Lihat ringkasan okupansi kamar, tagihan berjalan,
-                                serta grafik pendapatan bulanan dalam satu layar
-                                yang bersih.
+                                grafik pemasukan bulanan interaktif, serta kamar
+                                siap huni dalam satu layar yang bersih.
                             </p>
                             <div className="mt-5">
                                 <Link
@@ -662,87 +865,437 @@ export default function Welcome() {
                             </div>
                         </Reveal>
 
-                        {/* Large White Dashboard Mockup */}
+                        {/* Large White Dashboard Mockup Matching owner.tsx */}
                         <Reveal delay={120}>
-                            <div className="mt-10 rounded-2xl border border-white/15 bg-white p-5 text-stone-900 shadow-2xl sm:p-7">
-                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                            <div className="mt-10 space-y-5 rounded-2xl border border-white/15 bg-stone-50 p-4 text-stone-900 shadow-2xl sm:p-6">
+                                {/* Browser Chrome */}
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-3">
                                     <div className="flex items-center gap-2">
                                         <span className="h-3 w-3 rounded-full bg-red-400" />
                                         <span className="h-3 w-3 rounded-full bg-amber-400" />
                                         <span className="h-3 w-3 rounded-full bg-emerald-400" />
-                                        <span className="ml-2 text-xs font-bold text-stone-700">
-                                            Ringkasan Operasional KostPilot
+                                        <span className="ml-2 text-xs font-semibold text-stone-500">
+                                            kostpilot.id/dashboard
                                         </span>
                                     </div>
-                                    <span className="rounded-md bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600">
-                                        Periode Desember 2026
+                                    <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 shadow-2xs ring-1 ring-stone-200">
+                                        Tampilan Owner Dashboard
                                     </span>
                                 </div>
 
-                                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                                    <div className="rounded-xl border border-stone-100 bg-stone-50 p-4 transition hover:border-stone-200">
-                                        <p className="text-xs text-stone-500">
-                                            Total Kamar
-                                        </p>
-                                        <p className="mt-1 text-2xl font-extrabold">
-                                            24 Unit
+                                {/* Hero Banner */}
+                                <div className="rounded-2xl bg-[#1C1917] p-5 text-white shadow-sm sm:p-6">
+                                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                        <div>
+                                            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-medium text-white/80">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                                Panel Pemilik Kost • Owner
+                                            </div>
+                                            <h3 className="mt-2 text-lg font-extrabold tracking-tight sm:text-xl">
+                                                Ringkasan Operasional Kost
+                                            </h3>
+                                            <p className="mt-1 text-xs text-white/75">
+                                                Pantau tingkat hunian kamar,
+                                                penghuni aktif, tagihan berjalan,
+                                                dan pemasukan bulan ini.
+                                            </p>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+                                                <Plus className="h-3.5 w-3.5" />
+                                                Kelola Fasilitas
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-stone-900">
+                                                <FileSpreadsheet className="h-3.5 w-3.5" />
+                                                Laporan PDF
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 4 KPI Stat Cards */}
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-semibold text-stone-500">
+                                                Okupansi Kamar
+                                            </span>
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-[#B91C1C]">
+                                                <Building2 className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 flex items-baseline gap-2">
+                                            <span className="text-xl font-extrabold">
+                                                10/12
+                                            </span>
+                                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                83% terisi
+                                            </span>
+                                        </div>
+                                        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                                            <div
+                                                style={{ width: '83%' }}
+                                                className="h-full rounded-full bg-[#B91C1C]"
+                                            />
+                                        </div>
+                                        <p className="mt-2 text-[11px] text-stone-500">
+                                            2 kamar tersedia saat ini
                                         </p>
                                     </div>
-                                    <div className="rounded-xl border border-stone-100 bg-stone-50 p-4 transition hover:border-stone-200">
-                                        <p className="text-xs text-stone-500">
-                                            Terisi
+
+                                    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-semibold text-stone-500">
+                                                Penghuni Aktif
+                                            </span>
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-100 text-stone-700">
+                                                <Users className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 text-xl font-extrabold">
+                                            10
                                         </p>
-                                        <p className="mt-1 text-2xl font-extrabold text-emerald-700">
-                                            22 Unit
+                                        <p className="mt-4 text-[11px] text-stone-500">
+                                            Kontrak sewa sedang berjalan
                                         </p>
                                     </div>
-                                    <div className="rounded-xl border border-stone-100 bg-stone-50 p-4 transition hover:border-stone-200">
-                                        <p className="text-xs text-stone-500">
-                                            Tagihan Lunas
+
+                                    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-semibold text-stone-500">
+                                                Tagihan Belum Lunas
+                                            </span>
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                                                <AlertCircle className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 text-xl font-extrabold text-amber-700">
+                                            2
                                         </p>
-                                        <p className="mt-1 text-2xl font-extrabold">
-                                            20 Inv
+                                        <p className="mt-4 text-[11px] text-stone-500">
+                                            Menunggu pembayaran / verifikasi
                                         </p>
                                     </div>
-                                    <div className="rounded-xl border border-stone-100 bg-stone-50 p-4 transition hover:border-stone-200">
-                                        <p className="text-xs text-stone-500">
-                                            Total Pemasukan
+
+                                    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-2xs">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-semibold text-stone-500">
+                                                Pemasukan Bulan Ini
+                                            </span>
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                                                <Wallet className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                        <p className="mt-3 text-xl font-extrabold text-emerald-700">
+                                            Rp 7.200.000
                                         </p>
-                                        <p className="mt-1 text-2xl font-extrabold text-[#B91C1C]">
-                                            Rp 28.400.000
+                                        <p className="mt-4 text-[11px] text-stone-500">
+                                            Total pembayaran terverifikasi
                                         </p>
                                     </div>
                                 </div>
 
-                                {/* Full Bar Chart */}
-                                <div className="mt-6 rounded-xl border border-stone-100 p-5">
-                                    <div className="mb-4 flex items-center justify-between">
-                                        <span className="text-xs font-bold text-stone-800">
-                                            Grafik Pemasukan 12 Bulan Terakhir
-                                        </span>
-                                        <BarChart3 className="h-4 w-4 text-[#B91C1C]" />
-                                    </div>
-                                    <div className="flex h-36 items-end gap-2 sm:gap-3">
-                                        {[
-                                            48, 54, 60, 58, 66, 72, 75, 80, 78,
-                                            86, 92, 100,
-                                        ].map((height, idx) => (
-                                            <div
-                                                key={idx}
-                                                className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                                            >
-                                                <div
-                                                    style={{
-                                                        height: `${height}%`,
-                                                    }}
-                                                    className={`w-full rounded-t-md transition-all duration-200 hover:opacity-80 ${
-                                                        idx === 11
-                                                            ? 'bg-[#991B1B]'
-                                                            : 'bg-[#DC2626]'
-                                                    }`}
-                                                />
+                                {/* Interactive Revenue Chart Card */}
+                                <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-2xs">
+                                    <div className="mb-4 flex flex-col justify-between gap-3 border-b border-stone-100 pb-3 sm:flex-row sm:items-center">
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <BarChart3 className="h-4 w-4 text-[#B91C1C]" />
+                                                <h4 className="text-sm font-bold text-stone-900">
+                                                    Grafik Pemasukan Bulanan
+                                                </h4>
+                                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                                    Contoh Data
+                                                </span>
                                             </div>
-                                        ))}
+                                            <p className="mt-0.5 text-xs text-stone-500">
+                                                Arahkan kursor ke grafik untuk
+                                                melihat nominal pemasukan per
+                                                bulan.
+                                            </p>
+                                        </div>
+
+                                        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-1">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setPreviewChartType('bar')
+                                                }
+                                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
+                                                    previewChartType === 'bar'
+                                                        ? 'bg-white text-[#B91C1C] shadow-2xs'
+                                                        : 'text-stone-500 hover:text-stone-800'
+                                                }`}
+                                            >
+                                                <BarChart3 className="h-3.5 w-3.5" />
+                                                Batang
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setPreviewChartType('area')
+                                                }
+                                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
+                                                    previewChartType === 'area'
+                                                        ? 'bg-white text-[#B91C1C] shadow-2xs'
+                                                        : 'text-stone-500 hover:text-stone-800'
+                                                }`}
+                                            >
+                                                <TrendingUp className="h-3.5 w-3.5" />
+                                                Area
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="h-64 w-full">
+                                        <ResponsiveContainer
+                                            width="100%"
+                                            height="100%"
+                                        >
+                                            {previewChartType === 'bar' ? (
+                                                <BarChart
+                                                    data={sampleRevenueData}
+                                                    margin={{
+                                                        top: 8,
+                                                        right: 8,
+                                                        left: 0,
+                                                        bottom: 0,
+                                                    }}
+                                                >
+                                                    <CartesianGrid
+                                                        strokeDasharray="3 3"
+                                                        vertical={false}
+                                                        stroke="#E7E5E4"
+                                                    />
+                                                    <XAxis
+                                                        dataKey="month"
+                                                        axisLine={false}
+                                                        tickLine={false}
+                                                        tick={{
+                                                            fill: '#78716C',
+                                                            fontSize: 12,
+                                                        }}
+                                                    />
+                                                    <YAxis
+                                                        axisLine={false}
+                                                        tickLine={false}
+                                                        tick={{
+                                                            fill: '#78716C',
+                                                            fontSize: 11,
+                                                        }}
+                                                        tickFormatter={
+                                                            formatShortRupiah
+                                                        }
+                                                        width={68}
+                                                    />
+                                                    <Tooltip
+                                                        cursor={{
+                                                            fill: '#FEF2F2',
+                                                        }}
+                                                        formatter={(value) => [
+                                                            formatRupiah(
+                                                                Number(
+                                                                    value ?? 0,
+                                                                ),
+                                                            ),
+                                                            'Pemasukan',
+                                                        ]}
+                                                        contentStyle={{
+                                                            borderRadius:
+                                                                '10px',
+                                                            border: '1px solid #E7E5E4',
+                                                            boxShadow:
+                                                                '0 8px 20px rgba(0,0,0,0.08)',
+                                                            fontSize: '12px',
+                                                        }}
+                                                    />
+                                                    <Bar
+                                                        dataKey="total"
+                                                        fill="#B91C1C"
+                                                        radius={[6, 6, 0, 0]}
+                                                        maxBarSize={48}
+                                                    />
+                                                </BarChart>
+                                            ) : (
+                                                <AreaChart
+                                                    data={sampleRevenueData}
+                                                    margin={{
+                                                        top: 8,
+                                                        right: 8,
+                                                        left: 0,
+                                                        bottom: 0,
+                                                    }}
+                                                >
+                                                    <defs>
+                                                        <linearGradient
+                                                            id="previewKostPilotRed"
+                                                            x1="0"
+                                                            y1="0"
+                                                            x2="0"
+                                                            y2="1"
+                                                        >
+                                                            <stop
+                                                                offset="5%"
+                                                                stopColor="#B91C1C"
+                                                                stopOpacity={
+                                                                    0.28
+                                                                }
+                                                            />
+                                                            <stop
+                                                                offset="95%"
+                                                                stopColor="#B91C1C"
+                                                                stopOpacity={
+                                                                    0.02
+                                                                }
+                                                            />
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <CartesianGrid
+                                                        strokeDasharray="3 3"
+                                                        vertical={false}
+                                                        stroke="#E7E5E4"
+                                                    />
+                                                    <XAxis
+                                                        dataKey="month"
+                                                        axisLine={false}
+                                                        tickLine={false}
+                                                        tick={{
+                                                            fill: '#78716C',
+                                                            fontSize: 12,
+                                                        }}
+                                                    />
+                                                    <YAxis
+                                                        axisLine={false}
+                                                        tickLine={false}
+                                                        tick={{
+                                                            fill: '#78716C',
+                                                            fontSize: 11,
+                                                        }}
+                                                        tickFormatter={
+                                                            formatShortRupiah
+                                                        }
+                                                        width={68}
+                                                    />
+                                                    <Tooltip
+                                                        formatter={(value) => [
+                                                            formatRupiah(
+                                                                Number(
+                                                                    value ?? 0,
+                                                                ),
+                                                            ),
+                                                            'Pemasukan',
+                                                        ]}
+                                                        contentStyle={{
+                                                            borderRadius:
+                                                                '10px',
+                                                            border: '1px solid #E7E5E4',
+                                                            boxShadow:
+                                                                '0 8px 20px rgba(0,0,0,0.08)',
+                                                            fontSize: '12px',
+                                                        }}
+                                                    />
+                                                    <Area
+                                                        type="monotone"
+                                                        dataKey="total"
+                                                        stroke="#B91C1C"
+                                                        strokeWidth={2.5}
+                                                        fillOpacity={1}
+                                                        fill="url(#previewKostPilotRed)"
+                                                    />
+                                                </AreaChart>
+                                            )}
+                                        </ResponsiveContainer>
+                                    </div>
+                                </div>
+
+                                {/* Bottom Two Columns */}
+                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                    {/* Tagihan Terbaru */}
+                                    <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-2xs">
+                                        <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-2.5">
+                                            <div className="flex items-center gap-2">
+                                                <Receipt className="h-4 w-4 text-[#B91C1C]" />
+                                                <h4 className="text-sm font-bold">
+                                                    Tagihan Terbaru
+                                                </h4>
+                                            </div>
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
+                                                Lihat semua
+                                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                            </span>
+                                        </div>
+                                        <div className="divide-y divide-stone-100">
+                                            {sampleRecentInvoices.map((inv) => (
+                                                <div
+                                                    key={inv.id}
+                                                    className="flex items-center justify-between py-2.5 text-xs sm:text-sm"
+                                                >
+                                                    <div>
+                                                        <p className="font-semibold">
+                                                            {inv.invoice_number}
+                                                        </p>
+                                                        <p className="text-xs text-stone-500">
+                                                            {inv.tenant_name} •
+                                                            Kamar{' '}
+                                                            {inv.room_number}
+                                                        </p>
+                                                    </div>
+                                                    <span className="font-bold">
+                                                        {formatRupiah(
+                                                            inv.amount,
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Kamar Kosong */}
+                                    <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-2xs">
+                                        <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-2.5">
+                                            <div className="flex items-center gap-2">
+                                                <DoorOpen className="h-4 w-4 text-[#B91C1C]" />
+                                                <h4 className="text-sm font-bold">
+                                                    Kamar Kosong (Siap Huni)
+                                                </h4>
+                                            </div>
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
+                                                Kelola kamar
+                                                <ArrowUpRight className="h-3.5 w-3.5" />
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            {sampleAvailableRooms.map(
+                                                (room) => (
+                                                    <div
+                                                        key={room.id}
+                                                        className="rounded-lg border border-stone-200 bg-stone-50 p-3"
+                                                    >
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="text-xs font-bold sm:text-sm">
+                                                                Kamar{' '}
+                                                                {
+                                                                    room.room_number
+                                                                }
+                                                            </span>
+                                                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                                Tersedia
+                                                            </span>
+                                                        </div>
+                                                        <p className="mt-1 text-xs text-stone-500">
+                                                            {room.type}
+                                                        </p>
+                                                        <p className="mt-1.5 text-xs font-bold text-[#B91C1C]">
+                                                            {formatRupiah(
+                                                                room.price,
+                                                            )}{' '}
+                                                            / bulan
+                                                        </p>
+                                                    </div>
+                                                ),
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
