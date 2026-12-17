@@ -44,6 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // CRUD Payments
         Route::resource('payments', PaymentController::class)->except(['show', 'create', 'edit']);
+        Route::post('payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     });
 });
 

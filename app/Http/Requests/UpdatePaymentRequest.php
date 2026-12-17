@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdatePaymentRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class UpdatePaymentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user() !== null;
     }
 
     /**
@@ -23,7 +24,13 @@ class UpdatePaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'invoice_id' => ['sometimes', 'exists:invoices,id'],
+            'amount' => ['sometimes', 'integer', 'min:1'],
+            'paid_at' => ['sometimes', 'date'],
+            'method' => ['sometimes', Rule::in(['transfer', 'cash', 'qris'])],
+            'proof_path' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', Rule::in(['pending', 'approved', 'rejected'])],
+            'rejection_reason' => ['nullable', 'string'],
         ];
     }
 }

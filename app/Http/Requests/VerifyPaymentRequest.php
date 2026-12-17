@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class VerifyPaymentRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class VerifyPaymentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user() !== null;
     }
 
     /**
@@ -23,7 +24,8 @@ class VerifyPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'status' => ['required', Rule::in(['approved', 'rejected'])],
+            'rejection_reason' => ['nullable', 'required_if:status,rejected', 'string'],
         ];
     }
 }

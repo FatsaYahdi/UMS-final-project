@@ -28,8 +28,8 @@ class StorePaymentRequest extends FormRequest
             'amount' => ['required', 'integer', 'min:1'],
             'paid_at' => ['required', 'date'],
             'method' => ['required', Rule::in(['transfer', 'cash', 'qris'])],
-            'proof_url' => ['nullable', 'string', 'max:255'],
-            'status' => ['sometimes', Rule::in(['pending', 'verified', 'rejected'])],
+            'proof_path' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', Rule::in(['pending', 'approved', 'rejected'])],
         ];
     }
 }

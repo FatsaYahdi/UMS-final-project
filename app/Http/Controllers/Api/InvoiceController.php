@@ -1,15 +1,21 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;
 
 use App\Models\Invoice;
 use App\Models\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\StoreInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceRequest;
 
 class InvoiceController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $user = $request->user();
 
@@ -27,13 +33,17 @@ class InvoiceController extends Controller
                 ->paginate(10);
         }
 
-        return view('invoices.index', compact('invoices'));
+        return Inertia::render('invoices/index', [
+            'invoices' => $invoices,
+        ]);
     }
 
     public function create()
     {
         $tenancies = Tenancy::with(['user', 'room'])->where('status', 'active')->get();
-        return view('invoices.create', compact('tenancies'));
+        return Inertia::render('invoices/create', [
+            'tenancies' => $tenancies,
+        ]);
     }
 
     public function store(Request $request)
@@ -59,19 +69,27 @@ class InvoiceController extends Controller
             'status' => 'unpaid',
         ]);
 
-        return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dibuat.');
+        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dibuat.');
+        return Inertia::render('invoices/index', [
+            'success' => 'Tagihan berhasil dibuat.',
+        ]);
     }
 
     public function show(Invoice $invoice)
     {
         $invoice->load(['tenancy.user', 'tenancy.room', 'payments']);
-        return view('invoices.show', compact('invoice'));
+        return Inertia::render('invoices/show', [
+            'invoice' => $invoice,
+        ]);
     }
 
     public function edit(Invoice $invoice)
     {
         $tenancies = Tenancy::with(['user', 'room'])->get();
-        return view('invoices.edit', compact('invoice', 'tenancies'));
+        return Inertia::render('invoices/edit', [
+            'invoice' => $invoice,
+            'tenancies' => $tenancies,
+        ]);
     }
 
     public function update(Request $request, Invoice $invoice)
@@ -95,12 +113,18 @@ class InvoiceController extends Controller
             'status' => $validated['status'],
         ]);
 
-        return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil diperbarui.');
+        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil diperbarui.');
+        return Inertia::render('invoices/index', [
+            'success' => 'Tagihan berhasil diperbarui.',
+        ]);
     }
 
     public function destroy(Invoice $invoice)
     {
         $invoice->delete();
-        return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dihapus.');
+        // return redirect()->route('invoices.index')->with('success', 'Tagihan berhasil dihapus.');
+        return Inertia::render('invoices/index', [
+            'success' => 'Tagihan berhasil dihapus.',
+        ]);
     }
 }
