@@ -1,13 +1,13 @@
 # Kost App
 
-A Laravel 12 application with an Inertia.js and React frontend. The domain models cover users, rooms, tenancies, invoices, and payments.
+A Laravel 12 application with an Inertia.js, React, and TypeScript frontend for boarding house (*kost*) management. It covers authentication, rooms, facilities, tenancies, invoices (including automatic generation), payment proof uploads and owner verification, income reports with PDF export, notifications, and user settings.
 
 ## Requirements
 
-- PHP 8.2 or later
+- PHP 8.2 or later (CI runs PHP 8.4)
 - Composer
-- Node.js and npm
-- SQLite (the default database) or another database supported by Laravel
+- Node.js and npm (CI runs Node 22)
+- PostgreSQL (Supabase) or SQLite (default fallback)
 
 ## Getting started
 
@@ -30,14 +30,43 @@ On Windows PowerShell:
 Copy-Item .env.example .env
 ```
 
-Generate the application key and apply database migrations:
+Generate the application key and link public storage (required for payment proof uploads):
 
 ```sh
 php artisan key:generate
+php artisan storage:link
+```
+
+### Database configuration (Supabase PostgreSQL)
+
+Update `.env` with your own credentials (never commit `.env` to Git):
+
+```env
+DB_CONNECTION=pgsql
+DB_URL="postgresql://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD@YOUR_POOLER_HOST:5432/postgres"
+DB_DIRECT_URL="postgresql://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD@YOUR_DIRECT_HOST:5432/postgres"
+DB_SSLMODE=require
+```
+
+> **Important:** Use **port `5432` (Session Mode)** instead of `6543` (Transaction Mode) for `DB_URL`. Transaction pooling can drop session-level `search_path` for the `laravel` schema and trigger `SQLSTATE[42P01]`.
+
+Apply database migrations:
+
+```sh
 php artisan migrate
 ```
 
-SQLite is the default connection. If you change `DB_CONNECTION` in `.env`, configure the corresponding database connection there before migrating.
+To use SQLite locally instead, set `DB_CONNECTION=sqlite` and leave `DB_URL` and `DB_DIRECT_URL` empty in `.env` before running `php artisan migrate`.
+
+### Seeding data
+
+Seed the default facilities (safe to re-run, uses `updateOrCreate()`):
+
+```sh
+php artisan db:seed --class=FacilitySeeder
+```
+
+On a fresh database, `php artisan db:seed` runs `DatabaseSeeder` and creates one sample user (`test@example.com`). It does **not** call `FacilitySeeder`, and should not be re-run against a database that already contains `test@example.com` because it uses `create()` rather than `updateOrCreate()`.
 
 ## Running locally
 
@@ -63,6 +92,17 @@ npm run dev
 
 For production frontend assets, run `npm run build`.
 
+## Core modules and routes
+
+- **Auth & Settings:** `/login`, `/register`, `/logout`, password reset/confirm, email verification, `/settings/profile`, `/settings/password`, and `/settings/appearance`
+- **Dashboard:** `/dashboard`
+- **Rooms & Facilities:** `/rooms` and `/facilities`
+- **Tenancies:** `/tenancies`
+- **Invoices:** `/invoices` and `POST /invoices/generate`
+- **Payments:** `/payments` and `PATCH /payments/{payment}/verify`
+- **Income Reports:** `/incomes` and `GET /incomes/export-pdf`
+- **Notifications:** `/notifications`, `POST /notifications/{id}/read`, and `POST /notifications/read-all`
+
 ## Folder structure
 
 ```text
@@ -72,36 +112,36 @@ app/
 │   ├── Controllers/     HTTP controllers, including Auth, Api, and Settings
 │   ├── Middleware/      HTTP middleware
 │   └── Requests/        Form request validation
-├── Models/               Eloquent models (User, Room, Tenancy, Invoice, Payment)
-├── Notifications/        Notification classes
-├── Policies/             Authorization policies
-└── Providers/            Service providers
-bootstrap/                Application bootstrap and provider registration
-config/                   Application and service configuration
+├── Models/              Eloquent models (User, Room, Facility, Tenancy, Invoice, Payment)
+├── Notifications/       Notification classes
+├── Policies/            Authorization policies
+└── Providers/           Service providers
+bootstrap/               Application bootstrap and provider registration
+config/                  Application and service configuration
 database/
-├── factories/            Model factories
-├── migrations/           Database schema migrations
-└── seeders/              Database seeders
-public/                   Web entry point and public assets
+├── factories/           Model factories
+├── migrations/          Database schema migrations
+└── seeders/             Database seeders (DatabaseSeeder, FacilitySeeder)
+public/                  Web entry point and public assets
 resources/
-├── css/                  Application styles
+├── css/                 Application styles
 ├── js/
-│   ├── components/       Reusable React components
-│   ├── hooks/             React hooks
-│   ├── layouts/           Shared page layouts
-│   ├── lib/               Frontend utilities
-│   ├── pages/              Inertia pages (including auth and settings)
-│   └── types/              TypeScript types
-└── views/                 Blade entry view for Inertia
+│   ├── components/      Reusable React components
+│   ├── hooks/           React hooks
+│   ├── layouts/         Shared page layouts
+│   ├── lib/             Frontend utilities
+│   ├── pages/           Inertia pages (including auth and settings)
+│   └── types/           TypeScript types
+└── views/               Blade entry view for Inertia
 routes/
-├── auth.php               Authentication routes
-├── console.php            Console routes
-├── settings.php           Settings routes
-└── web.php                Web routes
-storage/                   Logs, cache, and other runtime files
+├── auth.php             Authentication routes
+├── console.php          Console routes
+├── settings.php         Settings routes
+└── web.php              Web routes
+storage/                 Logs, cache, and other runtime files
 tests/
-├── Feature/               Feature and HTTP tests
-└── Unit/                  Unit tests
+├── Feature/             Feature and HTTP tests
+└── Unit/                Unit tests
 ```
 
 ## Developing
@@ -121,7 +161,7 @@ tests/
 
 ### Database domain
 
-The current Eloquent models represent users, rooms, tenancies, invoices, and payments. Their schema is defined by migrations in `database/migrations/`. After creating or changing a migration, apply it locally with:
+The current Eloquent models cover users, rooms, facilities, tenancies, invoices, and payments. Their schema is defined by migrations in `database/migrations/`. After creating or changing a migration, apply it locally with:
 
 ```sh
 php artisan migrate
@@ -129,7 +169,7 @@ php artisan migrate
 
 ## Tests and code quality
 
-Run the test suite with Pest:
+Tests run with Pest and are isolated to SQLite `:memory:` via `phpunit.xml` (`DB_URL` and `DB_DIRECT_URL` are forced empty), so running tests will not modify Supabase data.
 
 ```sh
 php artisan test --compact
