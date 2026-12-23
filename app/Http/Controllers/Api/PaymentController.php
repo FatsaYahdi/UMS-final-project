@@ -240,7 +240,7 @@ class PaymentController extends Controller
 
         $updatedPayment = $result['payment'];
 
-        if ($updatedPayment->status === 'approved' && $updatedPayment->invoice?->tenancy?->user) {
+        if ($updatedPayment->invoice?->tenancy?->user) {
             $updatedPayment->invoice->tenancy->user->notify(
                 new PaymentVerifiedNotification($updatedPayment)
             );

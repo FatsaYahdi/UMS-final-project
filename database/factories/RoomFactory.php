@@ -10,15 +10,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class RoomFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            //
+            'number' => strtoupper(fake()->unique()->bothify('?-##')),
+            'price' => fake()->numberBetween(8, 35) * 100000,
+            'status' => 'available',
+            'notes' => null,
         ];
     }
 }
