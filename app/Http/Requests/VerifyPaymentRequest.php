@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,13 +18,13 @@ class VerifyPaymentRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'status' => ['required', Rule::in(['approved', 'rejected'])],
-            'rejection_reason' => ['nullable', 'required_if:status,rejected', 'string'],
+            'rejection_reason' => ['required_if:status,rejected', 'nullable', 'string', 'max:500'],
         ];
     }
 }

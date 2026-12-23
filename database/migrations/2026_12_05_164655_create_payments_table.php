@@ -14,9 +14,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('invoice_id')->constrained()->cascadeOnDelete();
-            $table->integer('amount');
-            $table->enum('method', ['transfer', 'cash', 'qris']);
-            $table->string('proof_path')->nullable();
+            $table->string('proof_path');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->text('rejection_reason')->nullable();
             $table->timestamp('paid_at');

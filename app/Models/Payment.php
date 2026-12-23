@@ -13,8 +13,6 @@ class Payment extends Model
 
     protected $fillable = [
         'invoice_id',
-        'amount',
-        'method',
         'proof_path',
         'status',
         'rejection_reason',
@@ -25,7 +23,6 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'integer',
             'paid_at' => 'datetime',
             'verified_at' => 'datetime',
         ];
