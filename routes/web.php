@@ -48,6 +48,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // CRUD Tenancies
         Route::get('tenancies', [TenancyController::class, 'index'])->name('tenancies');
+        Route::resource('tenancies', TenancyController::class)->only(['store', 'update', 'destroy']);
 
         // Verifikasi Pembayaran (approve / reject) - khusus owner
         Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
