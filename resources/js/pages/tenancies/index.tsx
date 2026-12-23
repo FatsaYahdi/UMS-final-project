@@ -331,7 +331,7 @@ export default function TenanciesIndex({ tenancies, tenants, rooms }: PageProps)
                                         <td className="px-4 py-3">{formatDate(item.start_date)}</td>
                                         <td className="px-4 py-3">{formatDate(item.end_date)}</td>
                                         <td className="px-4 py-3">
-                                            <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                                            <Badge variant={item.is_active ? 'default' : 'secondary'} className={item.is_active ? 'border-transparent bg-emerald-600 text-white hover:bg-emerald-600 dark:bg-emerald-500/90' : ''}>
                                                 {item.is_active ? 'Aktif' : 'Selesai'}
                                             </Badge>
                                         </td>
