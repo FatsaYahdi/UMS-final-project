@@ -27,9 +27,9 @@ class DashboardController extends Controller
             $stats['totalRooms'] = DB::table('rooms')->count();
             if (Schema::hasColumn('rooms', 'status')) {
                 $stats['occupiedRooms'] = DB::table('rooms')->where('status', 'occupied')->count();
-                $stats['vacantRooms'] = DB::table('rooms')->where('status', 'vacant')->count();
+                $stats['vacantRooms'] = DB::table('rooms')->where('status', 'available')->count();
                 $vacantRoomsList = DB::table('rooms')
-                    ->where('status', 'vacant')
+                    ->where('status', 'available')
                     ->limit(5)
                     ->get();
             }
@@ -37,7 +37,9 @@ class DashboardController extends Controller
 
         if (Schema::hasTable('tenancies')) {
             $query = DB::table('tenancies');
-            if (Schema::hasColumn('tenancies', 'status')) {
+            if (Schema::hasColumn('tenancies', 'is_active')) {
+                $query->where('is_active', true);
+            } elseif (Schema::hasColumn('tenancies', 'status')) {
                 $query->where('status', 'active');
             }
             $stats['activeTenants'] = $query->count();
@@ -55,15 +57,43 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        if (Schema::hasTable('payments') && Schema::hasColumn('payments', 'amount')) {
-            $paymentQuery = DB::table('payments')
-                ->whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year);
+        if (Schema::hasTable('payments')) {
+            $start = now()->startOfMonth();
+            $nextMonth = $start->copy()->addMonth();
+
+            $paymentQuery = DB::table('payments');
 
             if (Schema::hasColumn('payments', 'status')) {
-                $paymentQuery->where('status', 'verified');
+                $paymentQuery->where('payments.status', 'approved');
             }
-            $stats['monthlyIncome'] = (int) $paymentQuery->sum('amount');
+
+            if (Schema::hasColumn('payments', 'paid_at')) {
+                $paymentQuery->where(function ($sub) use ($start, $nextMonth) {
+                    $sub->where(function ($paid) use ($start, $nextMonth) {
+                        $paid->where('payments.paid_at', '>=', $start->toDateString())
+                            ->where('payments.paid_at', '<', $nextMonth->toDateString());
+                    })->orWhere(function ($fallback) use ($start, $nextMonth) {
+                        $fallback->whereNull('payments.paid_at')
+                            ->where('payments.created_at', '>=', $start->toDateString())
+                            ->where('payments.created_at', '<', $nextMonth->toDateString());
+                    });
+                });
+            } else {
+                $paymentQuery->where('payments.created_at', '>=', $start->toDateString())
+                    ->where('payments.created_at', '<', $nextMonth->toDateString());
+            }
+
+            if (Schema::hasColumn('payments', 'amount')) {
+                $stats['monthlyIncome'] = (int) $paymentQuery->sum('payments.amount');
+            } elseif (
+                Schema::hasTable('invoices') &&
+                Schema::hasColumn('payments', 'invoice_id') &&
+                Schema::hasColumn('invoices', 'amount')
+            ) {
+                $stats['monthlyIncome'] = (int) $paymentQuery
+                    ->join('invoices', 'payments.invoice_id', '=', 'invoices.id')
+                    ->sum('invoices.amount');
+            }
         }
 
         $user = Auth::user();

@@ -74,7 +74,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>Laporan Pendapatan Bulanan — Kost App</h1>
+        <h1>Laporan Pendapatan Bulanan &mdash; Kost App</h1>
         <p>Periode Laporan: <strong>{{ $filters['periodLabel'] }}</strong></p>
     </div>
 
