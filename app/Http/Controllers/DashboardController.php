@@ -11,6 +11,51 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $user = Auth::user();
+
+        if ($user && $user->role === 'tenant') {
+            $tenantStats = [
+                'unpaidInvoices' => 0,
+            ];
+            $recentInvoices = [];
+
+            if (
+                Schema::hasTable('invoices')
+                && Schema::hasTable('tenancies')
+                && Schema::hasColumn('invoices', 'tenancy_id')
+                && Schema::hasColumn('tenancies', 'user_id')
+            ) {
+                $tenantInvoicesQuery = DB::table('invoices')
+                    ->join('tenancies', 'invoices.tenancy_id', '=', 'tenancies.id')
+                    ->where('tenancies.user_id', $user->id);
+
+                if (Schema::hasColumn('invoices', 'status')) {
+                    $tenantStats['unpaidInvoices'] = (clone $tenantInvoicesQuery)
+                        ->whereIn('invoices.status', ['unpaid', 'pending_verification', 'overdue'])
+                        ->count();
+                }
+
+                $recentInvoices = (clone $tenantInvoicesQuery)
+                    ->select('invoices.*')
+                    ->orderByDesc('invoices.created_at')
+                    ->limit(5)
+                    ->get()
+                    ->map(function ($invoice) {
+                        $invoice->total_amount = (int) ($invoice->amount ?? 0);
+                        $invoice->invoice_number = isset($invoice->period)
+                            ? "INV-#{$invoice->id} ({$invoice->period})"
+                            : "INV-#{$invoice->id}";
+
+                        return $invoice;
+                    });
+            }
+
+            return Inertia::render('dashboard/tenant', [
+                'stats' => $tenantStats,
+                'recentInvoices' => $recentInvoices,
+            ]);
+        }
+
         $stats = [
             'totalRooms' => 0,
             'occupiedRooms' => 0,
@@ -48,7 +93,7 @@ class DashboardController extends Controller
         if (Schema::hasTable('invoices')) {
             if (Schema::hasColumn('invoices', 'status')) {
                 $stats['unpaidInvoices'] = DB::table('invoices')
-                    ->whereIn('status', ['unpaid', 'pending', 'overdue'])
+                    ->whereIn('status', ['unpaid', 'pending_verification', 'overdue'])
                     ->count();
             }
             $recentInvoices = DB::table('invoices')
@@ -94,15 +139,6 @@ class DashboardController extends Controller
                     ->join('invoices', 'payments.invoice_id', '=', 'invoices.id')
                     ->sum('invoices.amount');
             }
-        }
-
-        $user = Auth::user();
-
-        if ($user && $user->role === 'tenant') {
-            return Inertia::render('dashboard/tenant', [
-                'stats' => $stats,
-                'recentInvoices' => $recentInvoices,
-            ]);
         }
 
         return Inertia::render('dashboard/owner', [
