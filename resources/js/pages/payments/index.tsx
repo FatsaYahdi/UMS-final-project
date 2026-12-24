@@ -68,14 +68,8 @@ interface PaymentsPageProps {
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-    },
-    {
-        title: 'Pembayaran',
-        href: '/payments',
-    },
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Pembayaran', href: '/payments' },
 ];
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -148,9 +142,7 @@ function getInvoiceLabel(invoice?: InvoiceSummary | null): string {
 
 function getProofUrl(proofPath?: string | null): string | null {
     if (!proofPath) return null;
-    if (proofPath.startsWith('http://') || proofPath.startsWith('https://')) {
-        return proofPath;
-    }
+    if (proofPath.startsWith('http://') || proofPath.startsWith('https://')) return proofPath;
     return `/storage/${proofPath.replace(/^\/+/, '')}`;
 }
 
@@ -167,32 +159,22 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
     const [previewPayment, setPreviewPayment] = useState<PaymentItem | null>(null);
     const [editingPayment, setEditingPayment] = useState<PaymentItem | null>(null);
     const [rejectingPayment, setRejectingPayment] = useState<PaymentItem | null>(null);
+    const [deletingPayment, setDeletingPayment] = useState<PaymentItem | null>(null);
     const [processingId, setProcessingId] = useState<number | null>(null);
 
-    const createForm = useForm<{
-        invoice_id: string;
-        proof: File | null;
-        paid_at: string;
-    }>({
+    const createForm = useForm<{ invoice_id: string; proof: File | null; paid_at: string }>({
         invoice_id: '',
         proof: null,
         paid_at: getTodayLocal(),
     });
 
-    const editForm = useForm<{
-        _method: 'patch';
-        paid_at: string;
-        proof: File | null;
-    }>({
+    const editForm = useForm<{ _method: 'patch'; paid_at: string; proof: File | null }>({
         _method: 'patch',
         paid_at: getTodayLocal(),
         proof: null,
     });
 
-    const rejectForm = useForm<{
-        status: 'rejected';
-        rejection_reason: string;
-    }>({
+    const rejectForm = useForm<{ status: 'rejected'; rejection_reason: string }>({
         status: 'rejected',
         rejection_reason: '',
     });
@@ -236,11 +218,7 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
     const openEditModal = (payment: PaymentItem) => {
         editForm.clearErrors();
-        editForm.setData({
-            _method: 'patch',
-            paid_at: toDateInputValue(payment.paid_at),
-            proof: null,
-        });
+        editForm.setData({ _method: 'patch', paid_at: toDateInputValue(payment.paid_at), proof: null });
         setEditPreviewUrl(null);
         if (editFileRef.current) editFileRef.current.value = '';
         setEditingPayment(payment);
@@ -261,21 +239,14 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
     const handleEditSubmit = (e: FormEvent) => {
         e.preventDefault();
         if (!editingPayment) return;
-
         editForm.post(`/payments/${editingPayment.id}`, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => {
-                closeEditModal();
-            },
+            onSuccess: closeEditModal,
         });
     };
 
     const handleApprove = (payment: PaymentItem) => {
-        if (!window.confirm(`Setujui bukti pembayaran untuk ${getInvoiceLabel(payment.invoice)}?`)) {
-            return;
-        }
-
         router.patch(
             `/payments/${payment.id}/verify`,
             { status: 'approved' },
@@ -289,10 +260,7 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
     const openRejectModal = (payment: PaymentItem) => {
         rejectForm.clearErrors();
-        rejectForm.setData({
-            status: 'rejected',
-            rejection_reason: '',
-        });
+        rejectForm.setData({ status: 'rejected', rejection_reason: '' });
         setRejectingPayment(payment);
     };
 
@@ -304,24 +272,20 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
     const handleRejectSubmit = (e: FormEvent) => {
         e.preventDefault();
         if (!rejectingPayment) return;
-
         rejectForm.patch(`/payments/${rejectingPayment.id}/verify`, {
             preserveScroll: true,
-            onSuccess: () => {
-                closeRejectModal();
-            },
+            onSuccess: closeRejectModal,
         });
     };
 
     const handleDelete = (payment: PaymentItem) => {
-        if (!window.confirm(`Hapus pembayaran untuk ${getInvoiceLabel(payment.invoice)}?`)) {
-            return;
-        }
-
         router.delete(`/payments/${payment.id}`, {
             preserveScroll: true,
             onStart: () => setProcessingId(payment.id),
-            onFinish: () => setProcessingId(null),
+            onFinish: () => {
+                setProcessingId(null);
+                setDeletingPayment(null);
+            },
         });
     };
 
@@ -342,7 +306,6 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                 : 'Unggah bukti pembayaran tagihan dan pantau status verifikasinya.'}
                         </p>
                     </div>
-
                     <button
                         type="button"
                         onClick={() => setShowUploadForm((prev) => !prev)}
@@ -366,19 +329,19 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
+                    <div className="rounded-xl border border-zinc-200 bg-background p-4 dark:border-zinc-800">
                         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Total Pembayaran</p>
                         <p className="mt-2 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{payments.length}</p>
                     </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
+                    <div className="rounded-xl border border-zinc-200 bg-background p-4 dark:border-zinc-800">
                         <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Menunggu Verifikasi</p>
                         <p className="mt-2 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{pendingCount}</p>
                     </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
+                    <div className="rounded-xl border border-zinc-200 bg-background p-4 dark:border-zinc-800">
                         <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Disetujui</p>
                         <p className="mt-2 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{approvedCount}</p>
                     </div>
-                    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
+                    <div className="rounded-xl border border-zinc-200 bg-background p-4 dark:border-zinc-800">
                         <p className="text-xs font-medium text-rose-600 dark:text-rose-400">Ditolak</p>
                         <p className="mt-2 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{rejectedCount}</p>
                     </div>
@@ -386,11 +349,8 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
                 {/* Upload Form */}
                 {showUploadForm && (
-                    <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/70">
-                        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                            Kirim Bukti Pembayaran
-                        </h2>
-
+                    <div className="rounded-xl border border-zinc-200 bg-background p-5 dark:border-zinc-800">
+                        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Kirim Bukti Pembayaran</h2>
                         {invoices.length === 0 ? (
                             <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
                                 Tidak ada tagihan yang perlu dibayar saat ini.
@@ -398,10 +358,7 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                         ) : (
                             <form onSubmit={handleCreateSubmit} className="mt-4 grid gap-4 md:grid-cols-2">
                                 <div className="md:col-span-2">
-                                    <label
-                                        htmlFor="invoice_id"
-                                        className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                    >
+                                    <label htmlFor="invoice_id" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                         Pilih Tagihan
                                     </label>
                                     <select
@@ -409,29 +366,22 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                         value={createForm.data.invoice_id}
                                         onChange={(e) => createForm.setData('invoice_id', e.target.value)}
                                         required
-                                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                        className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 dark:border-zinc-700 dark:text-zinc-100"
                                     >
                                         <option value="">-- Pilih tagihan yang akan dibayar --</option>
                                         {invoices.map((invoice) => (
                                             <option key={invoice.id} value={invoice.id}>
                                                 {getInvoiceLabel(invoice)} — {getRoomLabel(invoice)}
-                                                {isOwner && invoice.tenancy?.user?.name
-                                                    ? ` (${invoice.tenancy.user.name})`
-                                                    : ''}{' '}
+                                                {isOwner && invoice.tenancy?.user?.name ? ` (${invoice.tenancy.user.name})` : ''}{' '}
                                                 — {formatRupiah(getInvoiceAmount(invoice))}
                                             </option>
                                         ))}
                                     </select>
-                                    {createForm.errors.invoice_id && (
-                                        <p className="mt-1 text-xs text-rose-500">{createForm.errors.invoice_id}</p>
-                                    )}
+                                    {createForm.errors.invoice_id && <p className="mt-1 text-xs text-rose-500">{createForm.errors.invoice_id}</p>}
                                 </div>
 
                                 <div>
-                                    <label
-                                        htmlFor="paid_at"
-                                        className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                    >
+                                    <label htmlFor="paid_at" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                         Tanggal Bayar
                                     </label>
                                     <input
@@ -439,18 +389,13 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                         type="date"
                                         value={createForm.data.paid_at}
                                         onChange={(e) => createForm.setData('paid_at', e.target.value)}
-                                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                        className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 dark:border-zinc-700 dark:text-zinc-100"
                                     />
-                                    {createForm.errors.paid_at && (
-                                        <p className="mt-1 text-xs text-rose-500">{createForm.errors.paid_at}</p>
-                                    )}
+                                    {createForm.errors.paid_at && <p className="mt-1 text-xs text-rose-500">{createForm.errors.paid_at}</p>}
                                 </div>
 
                                 <div>
-                                    <label
-                                        htmlFor="proof"
-                                        className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                    >
+                                    <label htmlFor="proof" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                         Bukti Transfer (JPG, PNG, WEBP — maks. 2MB)
                                     </label>
                                     <input
@@ -460,21 +405,15 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                         accept="image/jpeg,image/png,image/webp"
                                         onChange={handleCreateFileChange}
                                         required
-                                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 file:mr-3 file:rounded file:border-0 file:bg-amber-500 file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                        className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-900 file:mr-3 file:rounded file:border-0 file:bg-amber-500 file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-950 dark:border-zinc-700 dark:text-zinc-100"
                                     />
-                                    {createForm.errors.proof && (
-                                        <p className="mt-1 text-xs text-rose-500">{createForm.errors.proof}</p>
-                                    )}
+                                    {createForm.errors.proof && <p className="mt-1 text-xs text-rose-500">{createForm.errors.proof}</p>}
                                 </div>
 
                                 {createPreviewUrl && (
                                     <div className="md:col-span-2">
                                         <p className="mb-1.5 text-xs text-zinc-500 dark:text-zinc-400">Preview Bukti:</p>
-                                        <img
-                                            src={createPreviewUrl}
-                                            alt="Preview bukti pembayaran"
-                                            className="max-h-52 rounded-lg border border-zinc-200 object-contain dark:border-zinc-700"
-                                        />
+                                        <img src={createPreviewUrl} alt="Preview bukti pembayaran" className="max-h-52 rounded-lg border border-zinc-200 object-contain dark:border-zinc-700" />
                                     </div>
                                 )}
 
@@ -493,18 +432,13 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                 )}
 
                 {/* Payments Table */}
-                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70">
+                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-background dark:border-zinc-800">
                     <div className="border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
-                        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                            Riwayat Pembayaran
-                        </h2>
+                        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Riwayat Pembayaran</h2>
                     </div>
-
                     {payments.length === 0 ? (
                         <div className="px-5 py-12 text-center">
-                            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                Belum ada data pembayaran.
-                            </p>
+                            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Belum ada data pembayaran.</p>
                             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                 {invoices.length > 0
                                     ? 'Klik "Upload Bukti Bayar" untuk mengirim bukti pembayaran tagihanmu.'
@@ -514,9 +448,9 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[780px] text-left text-sm">
-                                <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-400">
+                                <thead className="border-b border-zinc-200 bg-muted text-xs uppercase text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                                     <tr>
-                                        <th className="px-4 py-3 font-medium">Tagihan & Kamar</th>
+                                        <th className="px-4 py-3 font-medium">Tagihan &amp; Kamar</th>
                                         {isOwner && <th className="px-4 py-3 font-medium">Penghuni</th>}
                                         <th className="px-4 py-3 font-medium">Nominal</th>
                                         <th className="px-4 py-3 font-medium">Tanggal Bayar</th>
@@ -537,26 +471,15 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                         const canDelete = isOwner || payment.status === 'pending';
 
                                         return (
-                                            <tr
-                                                key={payment.id}
-                                                className="align-top transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
-                                            >
+                                            <tr key={payment.id} className="align-top transition hover:bg-muted/50">
                                                 <td className="px-4 py-3">
-                                                    <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                                                        {getInvoiceLabel(payment.invoice)}
-                                                    </div>
-                                                    <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                                        Kamar: {getRoomLabel(payment.invoice)}
-                                                    </div>
+                                                    <div className="font-medium text-zinc-900 dark:text-zinc-100">{getInvoiceLabel(payment.invoice)}</div>
+                                                    <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Kamar: {getRoomLabel(payment.invoice)}</div>
                                                 </td>
                                                 {isOwner && (
                                                     <td className="px-4 py-3">
-                                                        <div className="text-zinc-900 dark:text-zinc-100">
-                                                            {payment.invoice?.tenancy?.user?.name ?? '-'}
-                                                        </div>
-                                                        <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                                            {payment.invoice?.tenancy?.user?.email ?? ''}
-                                                        </div>
+                                                        <div className="text-zinc-900 dark:text-zinc-100">{payment.invoice?.tenancy?.user?.name ?? '-'}</div>
+                                                        <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{payment.invoice?.tenancy?.user?.email ?? ''}</div>
                                                     </td>
                                                 )}
                                                 <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
@@ -572,27 +495,17 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {proofUrl ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setPreviewPayment(payment)}
-                                                            className="text-xs font-medium text-amber-600 hover:underline dark:text-amber-400"
-                                                        >
+                                                        <button type="button" onClick={() => setPreviewPayment(payment)} className="text-xs font-medium text-amber-600 hover:underline dark:text-amber-400">
                                                             Lihat Bukti
                                                         </button>
-                                                    ) : (
-                                                        <span className="text-xs text-zinc-400">-</span>
-                                                    )}
+                                                    ) : <span className="text-xs text-zinc-400">-</span>}
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    <span
-                                                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${badge.className}`}
-                                                    >
+                                                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${badge.className}`}>
                                                         {badge.label}
                                                     </span>
                                                     {payment.status === 'rejected' && payment.rejection_reason && (
-                                                        <p className="mt-1.5 max-w-[220px] text-xs text-rose-600 dark:text-rose-400">
-                                                            Alasan: {payment.rejection_reason}
-                                                        </p>
+                                                        <p className="mt-1.5 max-w-[220px] text-xs text-rose-600 dark:text-rose-400">Alasan: {payment.rejection_reason}</p>
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
@@ -617,23 +530,21 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                                                 </button>
                                                             </>
                                                         )}
-
                                                         {canEdit && (
                                                             <button
                                                                 type="button"
                                                                 disabled={isBusy}
                                                                 onClick={() => openEditModal(payment)}
-                                                                className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                                                className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-muted disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200"
                                                             >
                                                                 Edit
                                                             </button>
                                                         )}
-
                                                         {canDelete && (
                                                             <button
                                                                 type="button"
                                                                 disabled={isBusy}
-                                                                onClick={() => handleDelete(payment)}
+                                                                onClick={() => setDeletingPayment(payment)}
                                                                 className="rounded-md border border-rose-500/40 px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-400"
                                                             >
                                                                 Hapus
@@ -653,45 +564,21 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
             {/* Modal Preview Bukti */}
             {previewPayment && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-                    onClick={() => setPreviewPayment(null)}
-                >
-                    <div
-                        className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-xl border border-zinc-700 bg-zinc-900 p-4"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setPreviewPayment(null)}>
+                    <div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-xl border border-zinc-700 bg-background p-4" onClick={(e) => e.stopPropagation()}>
                         <div className="mb-3 flex items-center justify-between gap-4">
                             <div>
-                                <h3 className="text-sm font-semibold text-zinc-100">
-                                    Bukti Pembayaran — {getInvoiceLabel(previewPayment.invoice)}
-                                </h3>
-                                <p className="text-xs text-zinc-400">
-                                    Tanggal bayar: {formatDate(previewPayment.paid_at)}
-                                </p>
+                                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Bukti Pembayaran — {getInvoiceLabel(previewPayment.invoice)}</h3>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400">Tanggal bayar: {formatDate(previewPayment.paid_at)}</p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewPayment(null)}
-                                className="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
-                            >
+                            <button type="button" onClick={() => setPreviewPayment(null)} className="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-muted dark:text-zinc-300">
                                 Tutup
                             </button>
                         </div>
-
                         {getProofUrl(previewPayment.proof_path) && (
                             <div className="flex flex-col items-center gap-3">
-                                <img
-                                    src={getProofUrl(previewPayment.proof_path) ?? undefined}
-                                    alt="Bukti pembayaran"
-                                    className="max-h-[70vh] w-auto rounded-lg object-contain"
-                                />
-                                <a
-                                    href={getProofUrl(previewPayment.proof_path) ?? '#'}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-xs font-medium text-amber-400 hover:underline"
-                                >
+                                <img src={getProofUrl(previewPayment.proof_path) ?? undefined} alt="Bukti pembayaran" className="max-h-[70vh] w-auto rounded-lg object-contain" />
+                                <a href={getProofUrl(previewPayment.proof_path) ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-amber-600 hover:underline dark:text-amber-400">
                                     Buka gambar ukuran penuh di tab baru
                                 </a>
                             </div>
@@ -702,79 +589,37 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
             {/* Modal Edit Pembayaran */}
             {editingPayment && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-                    onClick={closeEditModal}
-                >
-                    <div
-                        className="w-full max-w-md rounded-xl border border-zinc-700 bg-white p-5 dark:bg-zinc-900"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                            Edit Pembayaran — {getInvoiceLabel(editingPayment.invoice)}
-                        </h3>
-
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={closeEditModal}>
+                    <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-background p-5 dark:border-zinc-700" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Edit Pembayaran — {getInvoiceLabel(editingPayment.invoice)}</h3>
                         <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
                             <div>
-                                <label
-                                    htmlFor="edit_paid_at"
-                                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                >
-                                    Tanggal Bayar
-                                </label>
+                                <label htmlFor="edit_paid_at" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Tanggal Bayar</label>
                                 <input
                                     id="edit_paid_at"
                                     type="date"
                                     value={editForm.data.paid_at}
                                     onChange={(e) => editForm.setData('paid_at', e.target.value)}
-                                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                    className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                                 />
-                                {editForm.errors.paid_at && (
-                                    <p className="mt-1 text-xs text-rose-500">{editForm.errors.paid_at}</p>
-                                )}
+                                {editForm.errors.paid_at && <p className="mt-1 text-xs text-rose-500">{editForm.errors.paid_at}</p>}
                             </div>
-
                             <div>
-                                <label
-                                    htmlFor="edit_proof"
-                                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                >
-                                    Ganti Bukti Transfer (opsional)
-                                </label>
+                                <label htmlFor="edit_proof" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Ganti Bukti Transfer (opsional)</label>
                                 <input
                                     ref={editFileRef}
                                     id="edit_proof"
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
                                     onChange={handleEditFileChange}
-                                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 file:mr-3 file:rounded file:border-0 file:bg-amber-500 file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                    className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-900 file:mr-3 file:rounded file:border-0 file:bg-amber-500 file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-950 dark:border-zinc-700 dark:text-zinc-100"
                                 />
-                                {editForm.errors.proof && (
-                                    <p className="mt-1 text-xs text-rose-500">{editForm.errors.proof}</p>
-                                )}
+                                {editForm.errors.proof && <p className="mt-1 text-xs text-rose-500">{editForm.errors.proof}</p>}
                             </div>
-
-                            {editPreviewUrl && (
-                                <img
-                                    src={editPreviewUrl}
-                                    alt="Preview bukti baru"
-                                    className="max-h-44 rounded-lg border border-zinc-200 object-contain dark:border-zinc-700"
-                                />
-                            )}
-
+                            {editPreviewUrl && <img src={editPreviewUrl} alt="Preview bukti baru" className="max-h-44 rounded-lg border border-zinc-200 object-contain dark:border-zinc-700" />}
                             <div className="flex justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={closeEditModal}
-                                    className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={editForm.processing}
-                                    className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-60"
-                                >
+                                <button type="button" onClick={closeEditModal} className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-sm text-zinc-700 hover:bg-muted dark:border-zinc-700 dark:text-zinc-300">Batal</button>
+                                <button type="submit" disabled={editForm.processing} className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-60">
                                     {editForm.processing ? 'Menyimpan...' : 'Simpan'}
                                 </button>
                             </div>
@@ -785,26 +630,12 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
 
             {/* Modal Tolak Pembayaran (Owner) */}
             {rejectingPayment && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-                    onClick={closeRejectModal}
-                >
-                    <div
-                        className="w-full max-w-md rounded-xl border border-zinc-700 bg-white p-5 dark:bg-zinc-900"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                            Tolak Pembayaran — {getInvoiceLabel(rejectingPayment.invoice)}
-                        </h3>
-
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={closeRejectModal}>
+                    <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-background p-5 dark:border-zinc-700" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Tolak Pembayaran — {getInvoiceLabel(rejectingPayment.invoice)}</h3>
                         <form onSubmit={handleRejectSubmit} className="mt-4 space-y-4">
                             <div>
-                                <label
-                                    htmlFor="rejection_reason"
-                                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-                                >
-                                    Alasan Penolakan
-                                </label>
+                                <label htmlFor="rejection_reason" className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Alasan Penolakan</label>
                                 <textarea
                                     id="rejection_reason"
                                     rows={3}
@@ -813,30 +644,46 @@ export default function PaymentsIndex({ payments = [], invoices = [] }: Payments
                                     value={rejectForm.data.rejection_reason}
                                     onChange={(e) => rejectForm.setData('rejection_reason', e.target.value)}
                                     placeholder="Contoh: Nominal tidak sesuai atau foto bukti buram."
-                                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                                    className="w-full rounded-lg border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-900 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 dark:border-zinc-700 dark:text-zinc-100"
                                 />
-                                {rejectForm.errors.rejection_reason && (
-                                    <p className="mt-1 text-xs text-rose-500">{rejectForm.errors.rejection_reason}</p>
-                                )}
+                                {rejectForm.errors.rejection_reason && <p className="mt-1 text-xs text-rose-500">{rejectForm.errors.rejection_reason}</p>}
                             </div>
-
                             <div className="flex justify-end gap-2">
-                                <button
-                                    type="button"
-                                    onClick={closeRejectModal}
-                                    className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={rejectForm.processing}
-                                    className="rounded-lg bg-rose-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-60"
-                                >
+                                <button type="button" onClick={closeRejectModal} className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-sm text-zinc-700 hover:bg-muted dark:border-zinc-700 dark:text-zinc-300">Batal</button>
+                                <button type="submit" disabled={rejectForm.processing} className="rounded-lg bg-rose-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-60">
                                     {rejectForm.processing ? 'Memproses...' : 'Tolak Pembayaran'}
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal Konfirmasi Hapus Pembayaran */}
+            {deletingPayment && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setDeletingPayment(null)}>
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-payment-title"
+                        className="w-full max-w-md rounded-xl border border-zinc-200 bg-background p-5 dark:border-zinc-700"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h3 id="delete-payment-title" className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Hapus Pembayaran?</h3>
+                        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                            Yakin ingin menghapus pembayaran untuk {getInvoiceLabel(deletingPayment.invoice)}? Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                        <div className="mt-5 flex justify-end gap-2">
+                            <button type="button" onClick={() => setDeletingPayment(null)} className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-sm text-zinc-700 hover:bg-muted dark:border-zinc-700 dark:text-zinc-300">Batal</button>
+                            <button
+                                type="button"
+                                disabled={processingId === deletingPayment.id}
+                                onClick={() => handleDelete(deletingPayment)}
+                                className="rounded-lg bg-rose-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {processingId === deletingPayment.id ? 'Menghapus...' : 'Hapus Pembayaran'}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

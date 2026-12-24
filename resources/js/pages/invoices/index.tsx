@@ -301,14 +301,14 @@ export default function InvoicesIndex() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Invoices" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6 text-slate-100">
+            <div className="flex h-full flex-1 flex-col gap-6 p-6 text-foreground">
                 {/* Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-white">
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
                             {isOwner ? 'Tagihan Bulanan (Invoices)' : 'Tagihan Saya'}
                         </h1>
-                        <p className="mt-1 text-sm text-slate-400">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             {isOwner
                                 ? 'Kelola tagihan sewa kamar penghuni beserta rincian fasilitas tambahan.'
                                 : 'Lihat rincian tagihan kamar dan fasilitas Anda setiap bulan.'}
@@ -321,15 +321,15 @@ export default function InvoicesIndex() {
                                 type="button"
                                 onClick={handleGenerate}
                                 disabled={isGenerating}
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted px-4 py-2 text-sm font-medium text-foreground transition hover:bg-accent disabled:opacity-50"
                             >
-                                <Zap className="h-4 w-4 text-amber-400" />
+                                <Zap className="h-4 w-4 text-amber-500" />
                                 {isGenerating ? 'Memproses...' : 'Generate Bulan Ini'}
                             </button>
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
+                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
                             >
                                 <Plus className="h-4 w-4" />
                                 Buat Tagihan
@@ -340,45 +340,45 @@ export default function InvoicesIndex() {
 
                 {/* Flash Messages */}
                 {flash?.success && (
-                    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
                         {flash.success}
                     </div>
                 )}
                 {flash?.error && (
-                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                    <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
                         {flash.error}
                     </div>
                 )}
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                        <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                    <div className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             Total Tagihan
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-white">{summary.total_count}</p>
+                        <p className="mt-2 text-2xl font-bold text-foreground">{summary.total_count}</p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                        <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                    <div className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             Belum Dibayar / Jatuh Tempo
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-rose-400">
+                        <p className="mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400">
                             {formatRupiah(summary.unpaid_amount)}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                        <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                    <div className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             Menunggu Verifikasi
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-amber-300">
+                        <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-300">
                             {summary.pending_count}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-                        <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+                    <div className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             Total Lunas
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-emerald-400">
+                        <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                             {formatRupiah(summary.paid_amount)}
                         </p>
                     </div>
@@ -387,14 +387,14 @@ export default function InvoicesIndex() {
                 {/* Filter Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <label htmlFor="status-filter" className="text-sm text-slate-400">
+                        <label htmlFor="status-filter" className="text-sm text-muted-foreground">
                             Filter Status:
                         </label>
                         <select
                             id="status-filter"
                             value={filters.status}
                             onChange={(e) => handleStatusFilter(e.target.value)}
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-400 focus:outline-none"
+                            className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground focus:border-ring focus:outline-none"
                         >
                             <option value="">Semua Status</option>
                             <option value="unpaid">Belum Bayar</option>
@@ -403,16 +403,16 @@ export default function InvoicesIndex() {
                             <option value="overdue">Jatuh Tempo</option>
                         </select>
                     </div>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-muted-foreground">
                         Menampilkan {invoices.data.length} dari {invoices.total} tagihan
                     </span>
                 </div>
 
                 {/* Table */}
-                <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60">
+                <div className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-slate-800 bg-slate-900 text-xs tracking-wider text-slate-400 uppercase">
+                            <thead className="border-b border-border bg-muted text-xs tracking-wider text-muted-foreground uppercase">
                                 <tr>
                                     <th className="px-4 py-3">Periode</th>
                                     <th className="px-4 py-3">Kamar</th>
@@ -424,12 +424,12 @@ export default function InvoicesIndex() {
                                     <th className="px-4 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-800/80">
+                            <tbody className="divide-y divide-border">
                                 {invoices.data.length === 0 ? (
                                     <tr>
                                         <td
                                             colSpan={isOwner ? 8 : 7}
-                                            className="px-4 py-12 text-center text-slate-400"
+                                            className="px-4 py-12 text-center text-muted-foreground"
                                         >
                                             Belum ada data tagihan.{' '}
                                             {isOwner
@@ -445,26 +445,26 @@ export default function InvoicesIndex() {
                                         return (
                                             <tr
                                                 key={invoice.id}
-                                                className="transition hover:bg-slate-800/40"
+                                                className="transition hover:bg-accent/50"
                                             >
-                                                <td className="px-4 py-3 font-medium text-white">
+                                                <td className="px-4 py-3 font-medium text-foreground">
                                                     {formatPeriod(invoice.period)}
                                                 </td>
-                                                <td className="px-4 py-3 text-slate-300">
+                                                <td className="px-4 py-3 text-muted-foreground">
                                                     {getRoomLabel(invoice.tenancy?.room)}
                                                 </td>
                                                 {isOwner && (
-                                                    <td className="px-4 py-3 text-slate-300">
+                                                    <td className="px-4 py-3 text-muted-foreground">
                                                         {invoice.tenancy?.user?.name ?? '-'}
                                                     </td>
                                                 )}
-                                                <td className="px-4 py-3 text-xs text-slate-400">
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">
                                                     {itemsCount > 0 ? `${itemsCount} item` : 'Belum dirinci'}
                                                 </td>
-                                                <td className="px-4 py-3 font-semibold text-indigo-400">
+                                                <td className="px-4 py-3 font-semibold text-indigo-600 dark:text-indigo-400">
                                                     {formatRupiah(invoice.amount)}
                                                 </td>
-                                                <td className="px-4 py-3 text-slate-300">
+                                                <td className="px-4 py-3 text-muted-foreground">
                                                     {formatDate(invoice.due_date)}
                                                 </td>
                                                 <td className="px-4 py-3">
@@ -480,7 +480,7 @@ export default function InvoicesIndex() {
                                                             type="button"
                                                             onClick={() => setDetailInvoice(invoice)}
                                                             title="Lihat rincian tagihan"
-                                                            className="rounded-lg border border-slate-700 p-1.5 text-slate-300 transition hover:bg-slate-700"
+                                                            className="rounded-lg border border-border p-1.5 text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
                                                         >
                                                             <Eye className="h-4 w-4" />
                                                         </button>
@@ -491,7 +491,7 @@ export default function InvoicesIndex() {
                                                                     type="button"
                                                                     onClick={() => openEditModal(invoice)}
                                                                     title="Edit tagihan"
-                                                                    className="rounded-lg border border-slate-700 p-1.5 text-slate-300 transition hover:bg-slate-700"
+                                                                    className="rounded-lg border border-border p-1.5 text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
                                                                 >
                                                                     <Pencil className="h-4 w-4" />
                                                                 </button>
@@ -499,7 +499,7 @@ export default function InvoicesIndex() {
                                                                     type="button"
                                                                     onClick={() => setDeleteTarget(invoice)}
                                                                     title="Hapus tagihan"
-                                                                    className="rounded-lg border border-rose-500/40 p-1.5 text-rose-400 transition hover:bg-rose-500/15"
+                                                                    className="rounded-lg border border-rose-500/40 p-1.5 text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"
                                                                 >
                                                                     <Trash2 className="h-4 w-4" />
                                                                 </button>
@@ -509,7 +509,7 @@ export default function InvoicesIndex() {
                                                                 invoice.status === 'overdue') && (
                                                                 <Link
                                                                     href="/payments"
-                                                                    className="rounded-lg bg-red-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-red-500"
+                                                                    className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition hover:opacity-90"
                                                                 >
                                                                     Bayar
                                                                 </Link>
@@ -527,7 +527,7 @@ export default function InvoicesIndex() {
 
                     {/* Pagination */}
                     {invoices.last_page > 1 && (
-                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-800 px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-border px-4 py-3">
                             {invoices.links.map((link, index) => {
                                 const label = link.label
                                     .replace('&laquo;', '«')
@@ -548,10 +548,10 @@ export default function InvoicesIndex() {
                                         }
                                         className={`rounded-md px-3 py-1 text-xs font-medium transition ${
                                             link.active
-                                                ? 'bg-amber-400 text-slate-950'
+                                                ? 'bg-primary text-primary-foreground'
                                                 : link.url
-                                                  ? 'border border-slate-700 text-slate-300 hover:bg-slate-800'
-                                                  : 'cursor-not-allowed border border-slate-800 text-slate-600'
+                                                  ? 'border border-border text-foreground hover:bg-accent'
+                                                  : 'cursor-not-allowed border border-border text-muted-foreground opacity-60'
                                         }`}
                                     >
                                         {label}
@@ -566,21 +566,21 @@ export default function InvoicesIndex() {
             {/* Modal Create / Edit (Owner) */}
             {formOpen && isOwner && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                     onClick={() => setFormOpen(false)}
                 >
                     <div
-                        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-xl"
+                        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-background p-6 text-foreground shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                            <h2 className="text-lg font-semibold text-white">
+                        <div className="flex items-center justify-between border-b border-border pb-3">
+                            <h2 className="text-lg font-semibold text-foreground">
                                 {editingInvoice ? 'Edit Tagihan' : 'Buat Tagihan Baru'}
                             </h2>
                             <button
                                 type="button"
                                 onClick={() => setFormOpen(false)}
-                                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                             >
                                 <X className="h-5 w-5" />
                             </button>
@@ -589,11 +589,11 @@ export default function InvoicesIndex() {
                         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
                             {!editingInvoice && (
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-slate-300">
+                                    <label className="mb-1 block text-sm font-medium text-foreground">
                                         Penghuni / Kamar (Tenancy Aktif)
                                     </label>
                                     {tenancies.length === 0 ? (
-                                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+                                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
                                             Belum ada tenancy aktif. Tambahkan data penyewa aktif di
                                             menu <Link href="/tenancies" className="underline">Tenancies</Link> terlebih dahulu.
                                         </div>
@@ -601,7 +601,7 @@ export default function InvoicesIndex() {
                                         <select
                                             value={form.data.tenancy_id}
                                             onChange={(e) => handleTenancyChange(e.target.value)}
-                                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                                            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
                                             required
                                         >
                                             <option value="">-- Pilih Penghuni --</option>
@@ -615,7 +615,7 @@ export default function InvoicesIndex() {
                                         </select>
                                     )}
                                     {form.errors.tenancy_id && (
-                                        <p className="mt-1 text-xs text-rose-400">
+                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                             {form.errors.tenancy_id}
                                         </p>
                                     )}
@@ -624,35 +624,35 @@ export default function InvoicesIndex() {
 
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-slate-300">
+                                    <label className="mb-1 block text-sm font-medium text-foreground">
                                         Periode (YYYY-MM)
                                     </label>
                                     <input
                                         type="month"
                                         value={form.data.period}
                                         onChange={(e) => form.setData('period', e.target.value)}
-                                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
                                         required
                                     />
                                     {form.errors.period && (
-                                        <p className="mt-1 text-xs text-rose-400">
+                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                             {form.errors.period}
                                         </p>
                                     )}
                                 </div>
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-slate-300">
+                                    <label className="mb-1 block text-sm font-medium text-foreground">
                                         Jatuh Tempo
                                     </label>
                                     <input
                                         type="date"
                                         value={form.data.due_date}
                                         onChange={(e) => form.setData('due_date', e.target.value)}
-                                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
                                         required
                                     />
                                     {form.errors.due_date && (
-                                        <p className="mt-1 text-xs text-rose-400">
+                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                             {form.errors.due_date}
                                         </p>
                                     )}
@@ -660,7 +660,7 @@ export default function InvoicesIndex() {
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-slate-300">
+                                <label className="mb-1 block text-sm font-medium text-foreground">
                                     Biaya Sewa Kamar (Rp)
                                 </label>
                                 <input
@@ -669,11 +669,11 @@ export default function InvoicesIndex() {
                                     step={1}
                                     value={form.data.base_amount}
                                     onChange={(e) => form.setData('base_amount', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
                                     required
                                 />
                                 {form.errors.base_amount && (
-                                    <p className="mt-1 text-xs text-rose-400">
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                         {form.errors.base_amount}
                                     </p>
                                 )}
@@ -681,15 +681,15 @@ export default function InvoicesIndex() {
 
                             {/* Pilihan Fasilitas Tambahan */}
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-300">
+                                <label className="mb-2 block text-sm font-medium text-foreground">
                                     Fasilitas Tambahan (Rincian Tagihan)
                                 </label>
                                 {facilities.length === 0 ? (
-                                    <p className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-400">
+                                    <p className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground">
                                         Belum ada fasilitas aktif.
                                     </p>
                                 ) : (
-                                    <div className="max-h-44 space-y-2 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 p-3">
+                                    <div className="max-h-44 space-y-2 overflow-y-auto rounded-lg border border-border bg-background p-3">
                                         {facilities.map((facility) => {
                                             const checked = form.data.facility_ids.includes(
                                                 facility.id,
@@ -697,7 +697,7 @@ export default function InvoicesIndex() {
                                             return (
                                                 <label
                                                     key={facility.id}
-                                                    className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm transition hover:bg-slate-800/70"
+                                                    className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm transition hover:bg-accent"
                                                 >
                                                     <span className="flex items-center gap-2.5">
                                                         <input
@@ -706,13 +706,13 @@ export default function InvoicesIndex() {
                                                             onChange={() =>
                                                                 toggleFacility(facility.id)
                                                             }
-                                                            className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-amber-400"
+                                                            className="h-4 w-4 rounded border-input accent-primary"
                                                         />
-                                                        <span className="text-slate-200">
+                                                        <span className="text-foreground">
                                                             {facility.name}
                                                         </span>
                                                     </span>
-                                                    <span className="text-xs font-medium text-indigo-400">
+                                                    <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
                                                         {formatRupiah(facility.price)}
                                                     </span>
                                                 </label>
@@ -721,7 +721,7 @@ export default function InvoicesIndex() {
                                     </div>
                                 )}
                                 {form.errors.facility_ids && (
-                                    <p className="mt-1 text-xs text-rose-400">
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                         {form.errors.facility_ids}
                                     </p>
                                 )}
@@ -729,7 +729,7 @@ export default function InvoicesIndex() {
 
                             {editingInvoice && (
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-slate-300">
+                                    <label className="mb-1 block text-sm font-medium text-foreground">
                                         Status Tagihan
                                     </label>
                                     <select
@@ -737,7 +737,7 @@ export default function InvoicesIndex() {
                                         onChange={(e) =>
                                             form.setData('status', e.target.value as InvoiceStatus)
                                         }
-                                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:border-ring focus:outline-none"
                                     >
                                         <option value="unpaid">Belum Bayar</option>
                                         <option value="pending_verification">
@@ -747,7 +747,7 @@ export default function InvoicesIndex() {
                                         <option value="overdue">Jatuh Tempo</option>
                                     </select>
                                     {form.errors.status && (
-                                        <p className="mt-1 text-xs text-rose-400">
+                                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                             {form.errors.status}
                                         </p>
                                     )}
@@ -755,18 +755,18 @@ export default function InvoicesIndex() {
                             )}
 
                             {/* Ringkasan Total Otomatis */}
-                            <div className="space-y-1 rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-sm">
-                                <div className="flex justify-between text-slate-400">
+                            <div className="space-y-1 rounded-lg border border-border bg-muted/50 p-3 text-sm">
+                                <div className="flex justify-between text-muted-foreground">
                                     <span>Sewa Kamar</span>
                                     <span>{formatRupiah(Number.isNaN(baseAmountNum) ? 0 : baseAmountNum)}</span>
                                 </div>
-                                <div className="flex justify-between text-slate-400">
+                                <div className="flex justify-between text-muted-foreground">
                                     <span>Fasilitas ({form.data.facility_ids.length} dipilih)</span>
                                     <span>{formatRupiah(selectedFacilitiesTotal)}</span>
                                 </div>
-                                <div className="flex justify-between border-t border-slate-800 pt-2 font-semibold text-white">
+                                <div className="flex justify-between border-t border-border pt-2 font-semibold text-foreground">
                                     <span>Total Tagihan</span>
-                                    <span className="text-indigo-400">
+                                    <span className="text-indigo-600 dark:text-indigo-400">
                                         {formatRupiah(computedTotal)}
                                     </span>
                                 </div>
@@ -776,7 +776,7 @@ export default function InvoicesIndex() {
                                 <button
                                     type="button"
                                     onClick={() => setFormOpen(false)}
-                                    className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                                    className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent"
                                 >
                                     Batal
                                 </button>
@@ -785,7 +785,7 @@ export default function InvoicesIndex() {
                                     disabled={
                                         form.processing || (!editingInvoice && tenancies.length === 0)
                                     }
-                                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
+                                    className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
                                 >
                                     {form.processing
                                         ? 'Menyimpan...'
@@ -802,19 +802,19 @@ export default function InvoicesIndex() {
             {/* Modal Rincian Tagihan */}
             {detailInvoice && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                     onClick={() => setDetailInvoice(null)}
                 >
                     <div
-                        className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-xl"
+                        className="w-full max-w-md rounded-xl border border-border bg-background p-6 text-foreground shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div className="flex items-center justify-between border-b border-border pb-3">
                             <div>
-                                <h2 className="text-lg font-semibold text-white">
+                                <h2 className="text-lg font-semibold text-foreground">
                                     Rincian Tagihan
                                 </h2>
-                                <p className="text-xs text-slate-400">
+                                <p className="text-xs text-muted-foreground">
                                     {formatPeriod(detailInvoice.period)} — Kamar{' '}
                                     {getRoomLabel(detailInvoice.tenancy?.room)}
                                 </p>
@@ -822,26 +822,26 @@ export default function InvoicesIndex() {
                             <button
                                 type="button"
                                 onClick={() => setDetailInvoice(null)}
-                                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                             >
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
 
                         <div className="mt-4 space-y-2 text-sm">
-                            <div className="flex justify-between text-slate-400">
+                            <div className="flex justify-between text-muted-foreground">
                                 <span>Penghuni</span>
-                                <span className="text-white">
+                                <span className="text-foreground">
                                     {detailInvoice.tenancy?.user?.name ?? '-'}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-slate-400">
+                            <div className="flex justify-between text-muted-foreground">
                                 <span>Jatuh Tempo</span>
-                                <span className="text-white">
+                                <span className="text-foreground">
                                     {formatDate(detailInvoice.due_date)}
                                 </span>
                             </div>
-                            <div className="flex items-center justify-between text-slate-400">
+                            <div className="flex items-center justify-between text-muted-foreground">
                                 <span>Status</span>
                                 <span
                                     className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_META[detailInvoice.status].className}`}
@@ -851,8 +851,8 @@ export default function InvoicesIndex() {
                             </div>
                         </div>
 
-                        <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950 p-3">
-                            <p className="mb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                        <div className="mt-4 rounded-lg border border-border bg-muted/50 p-3">
+                            <p className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                 Komponen Tagihan
                             </p>
                             {detailInvoice.items && detailInvoice.items.length > 0 ? (
@@ -862,23 +862,23 @@ export default function InvoicesIndex() {
                                             key={item.id}
                                             className="flex items-center justify-between gap-2"
                                         >
-                                            <span className="text-slate-300">
+                                            <span className="text-foreground">
                                                 {item.description}
                                             </span>
-                                            <span className="font-medium text-slate-100">
+                                            <span className="font-medium text-foreground">
                                                 {formatRupiah(item.amount)}
                                             </span>
                                         </li>
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="text-xs text-slate-400">
+                                <p className="text-xs text-muted-foreground">
                                     Belum ada rincian item terpisah untuk tagihan ini.
                                 </p>
                             )}
-                            <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2 text-sm font-bold text-white">
+                            <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-sm font-bold text-foreground">
                                 <span>Total</span>
-                                <span className="text-indigo-400">
+                                <span className="text-indigo-600 dark:text-indigo-400">
                                     {formatRupiah(detailInvoice.amount)}
                                 </span>
                             </div>
@@ -888,7 +888,7 @@ export default function InvoicesIndex() {
                             <button
                                 type="button"
                                 onClick={() => setDetailInvoice(null)}
-                                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+                                className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent"
                             >
                                 Tutup
                             </button>
@@ -900,21 +900,21 @@ export default function InvoicesIndex() {
             {/* Modal Konfirmasi Hapus */}
             {deleteTarget && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                     onClick={() => setDeleteTarget(null)}
                 >
                     <div
-                        className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-xl"
+                        className="w-full max-w-sm rounded-xl border border-border bg-background p-6 text-foreground shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h2 className="text-lg font-semibold text-white">Hapus Tagihan?</h2>
-                        <p className="mt-2 text-sm text-slate-400">
+                        <h2 className="text-lg font-semibold text-foreground">Hapus Tagihan?</h2>
+                        <p className="mt-2 text-sm text-muted-foreground">
                             Tagihan periode{' '}
-                            <span className="font-medium text-white">
+                            <span className="font-medium text-foreground">
                                 {formatPeriod(deleteTarget.period)}
                             </span>{' '}
                             sebesar{' '}
-                            <span className="font-medium text-white">
+                            <span className="font-medium text-foreground">
                                 {formatRupiah(deleteTarget.amount)}
                             </span>{' '}
                             akan dihapus beserta rinciannya.
@@ -923,7 +923,7 @@ export default function InvoicesIndex() {
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                                className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent"
                             >
                                 Batal
                             </button>
@@ -931,7 +931,7 @@ export default function InvoicesIndex() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={handleDelete}
-                                className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+                                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:opacity-90 disabled:opacity-50"
                             >
                                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}
                             </button>

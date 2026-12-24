@@ -74,7 +74,6 @@ const defaultRevenueData: RevenuePoint[] = [
     { month: 'Nov', total: 6350000 },
     { month: 'Des', total: 7200000 },
 ];
-
 export default function OwnerDashboard({
     stats = {},
     monthlyRevenue = [],
@@ -254,35 +253,35 @@ export default function OwnerDashboard({
                 </div>
 
                 {/* Interactive Revenue Chart Card */}
-                <div className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-2xs md:p-6">
-                    <div className="mb-5 flex flex-col justify-between gap-3 border-b border-stone-100 pb-4 sm:flex-row sm:items-center">
+                <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xs md:p-6">
+                    <div className="mb-5 flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
                         <div>
                             <div className="flex items-center gap-2">
-                                <BarChart3 className="h-4 w-4 text-[#B91C1C]" />
-                                <h2 className="text-sm font-bold text-stone-900">
+                                <BarChart3 className="h-4 w-4 text-primary" />
+                                <h2 className="text-sm font-bold text-foreground">
                                     Grafik Pemasukan Bulanan
                                 </h2>
                                 {isUsingSampleData && (
-                                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                    <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
                                         Data Simulasi
                                     </span>
                                 )}
                             </div>
-                            <p className="mt-0.5 text-xs text-stone-500">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                                 Arahkan kursor ke grafik untuk melihat nominal pemasukan
                                 per bulan.
                             </p>
                         </div>
 
                         {/* Toggle Bar / Area */}
-                        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-1">
+                        <div className="inline-flex rounded-lg border border-border bg-muted p-1">
                             <button
                                 type="button"
                                 onClick={() => setChartType('bar')}
                                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
                                     chartType === 'bar'
-                                        ? 'bg-white text-[#B91C1C] shadow-2xs'
-                                        : 'text-stone-500 hover:text-stone-800'
+                                        ? 'bg-card text-primary shadow-2xs'
+                                        : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
                                 <BarChart3 className="h-3.5 w-3.5" />
@@ -293,8 +292,8 @@ export default function OwnerDashboard({
                                 onClick={() => setChartType('area')}
                                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition ${
                                     chartType === 'area'
-                                        ? 'bg-white text-[#B91C1C] shadow-2xs'
-                                        : 'text-stone-500 hover:text-stone-800'
+                                        ? 'bg-card text-primary shadow-2xs'
+                                        : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
                                 <TrendingUp className="h-3.5 w-3.5" />
@@ -313,37 +312,39 @@ export default function OwnerDashboard({
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         vertical={false}
-                                        stroke="#E7E5E4"
+                                        stroke="var(--border)"
                                     />
                                     <XAxis
                                         dataKey="month"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#78716C', fontSize: 12 }}
+                                        tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
                                     />
                                     <YAxis
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#78716C', fontSize: 11 }}
+                                        tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
                                         tickFormatter={formatShortRupiah}
                                         width={68}
                                     />
                                     <Tooltip
-                                        cursor={{ fill: '#FEF2F2' }}
+                                        cursor={{ fill: 'var(--muted)' }}
                                         formatter={(value) => [
                                             formatRupiah(Number(value ?? 0)),
                                             'Pemasukan',
                                         ]}
                                         contentStyle={{
                                             borderRadius: '10px',
-                                            border: '1px solid #E7E5E4',
+                                            border: '1px solid var(--border)',
+                                            backgroundColor: 'var(--card)',
+                                            color: 'var(--card-foreground)',
                                             boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
                                             fontSize: '12px',
                                         }}
                                     />
                                     <Bar
                                         dataKey="total"
-                                        fill="#B91C1C"
+                                        fill="var(--primary)"
                                         radius={[6, 6, 0, 0]}
                                         maxBarSize={48}
                                     />
@@ -363,12 +364,12 @@ export default function OwnerDashboard({
                                         >
                                             <stop
                                                 offset="5%"
-                                                stopColor="#B91C1C"
+                                                stopColor="var(--primary)"
                                                 stopOpacity={0.28}
                                             />
                                             <stop
                                                 offset="95%"
-                                                stopColor="#B91C1C"
+                                                stopColor="var(--primary)"
                                                 stopOpacity={0.02}
                                             />
                                         </linearGradient>
@@ -376,18 +377,18 @@ export default function OwnerDashboard({
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         vertical={false}
-                                        stroke="#E7E5E4"
+                                        stroke="var(--border)"
                                     />
                                     <XAxis
                                         dataKey="month"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#78716C', fontSize: 12 }}
+                                        tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
                                     />
                                     <YAxis
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#78716C', fontSize: 11 }}
+                                        tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
                                         tickFormatter={formatShortRupiah}
                                         width={68}
                                     />
@@ -398,7 +399,9 @@ export default function OwnerDashboard({
                                         ]}
                                         contentStyle={{
                                             borderRadius: '10px',
-                                            border: '1px solid #E7E5E4',
+                                            border: '1px solid var(--border)',
+                                            backgroundColor: 'var(--card)',
+                                            color: 'var(--card-foreground)',
                                             boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
                                             fontSize: '12px',
                                         }}
@@ -406,7 +409,7 @@ export default function OwnerDashboard({
                                     <Area
                                         type="monotone"
                                         dataKey="total"
-                                        stroke="#B91C1C"
+                                        stroke="var(--primary)"
                                         strokeWidth={2.5}
                                         fillOpacity={1}
                                         fill="url(#kostPilotRed)"
