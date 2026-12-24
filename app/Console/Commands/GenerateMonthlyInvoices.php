@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Tenancy;
 use Illuminate\Console\Command;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class GenerateMonthlyInvoices extends Command
@@ -28,28 +29,32 @@ class GenerateMonthlyInvoices extends Command
                 ->exists();
 
             if (! $exists && $tenancy->room) {
-                DB::transaction(function () use ($tenancy, $period, $dueDate) {
-                    $room = $tenancy->room;
-                    $roomPrice = (int) ($room->price ?? 0);
-                    $roomLabel = $room->room_number ?? $room->number ?? $room->name ?? ('#' . $room->id);
+                try {
+                    DB::transaction(function () use ($tenancy, $period, $dueDate) {
+                        $room = $tenancy->room;
+                        $roomPrice = (int) ($room->price ?? 0);
+                        $roomLabel = $room->room_number ?? $room->number ?? $room->name ?? ('#' . $room->id);
 
-                    $invoice = Invoice::create([
-                        'tenancy_id' => $tenancy->id,
-                        'period' => $period,
-                        'amount' => $roomPrice,
-                        'due_date' => $dueDate,
-                        'status' => 'unpaid',
-                    ]);
+                        $invoice = Invoice::create([
+                            'tenancy_id' => $tenancy->id,
+                            'period' => $period,
+                            'amount' => $roomPrice,
+                            'due_date' => $dueDate,
+                            'status' => 'unpaid',
+                        ]);
 
-                    InvoiceItem::create([
-                        'invoice_id' => $invoice->id,
-                        'facility_id' => null,
-                        'description' => 'Sewa Kamar ' . $roomLabel,
-                        'amount' => $roomPrice,
-                    ]);
-                });
+                        InvoiceItem::create([
+                            'invoice_id' => $invoice->id,
+                            'facility_id' => null,
+                            'description' => 'Sewa Kamar ' . $roomLabel,
+                            'amount' => $roomPrice,
+                        ]);
+                    });
 
-                $createdCount++;
+                    $createdCount++;
+                } catch (UniqueConstraintViolationException) {
+                    continue;
+                }
             }
         }
 
